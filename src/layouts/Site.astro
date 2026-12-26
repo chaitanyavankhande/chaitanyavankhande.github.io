@@ -69,12 +69,12 @@ const nav = [['Experience', 'experience'], ['Ranks', 'ranks'], ['Skills', 'skill
   :root {
     color-scheme: dark; --gutter: clamp(1.375rem, 3.2vw, 3rem);
     --bg: #08090b; --panel: #0e0f12; --ink: #f3f3f1; --soft: #9b9da4; --line: #212328; --accent: #ffb066; --glow: 255, 176, 102;
-    --one: #a5bcff; --two: #fff0dc; --three: #ff9e4a; --solid: #f3f3f1; --on-solid: #0a0b0d;
+    --one: #a5bcff; --two: #fff0dc; --three: #ff9e4a; --solid: #f3f3f1; --on-solid: #0a0b0d; --good: #8fd9a8; --bad: #ff9d8a;
   }
   :root.light {
     color-scheme: light;
     --bg: #f8f8f6; --panel: #ffffff; --ink: #131416; --soft: #5d6067; --line: #e2e2de; --accent: #a85408; --glow: 206, 104, 20;
-    --one: #3a56be; --two: #3c3632; --three: #ce6814; --solid: #131416; --on-solid: #ffffff;
+    --one: #3a56be; --two: #3c3632; --three: #ce6814; --solid: #131416; --on-solid: #ffffff; --good: #1d7040; --bad: #b3261e;
   }
   * { box-sizing: border-box; min-width: 0; }
   html { scroll-behavior: smooth; scroll-padding-top: 2.5rem; -webkit-text-size-adjust: 100%; }
@@ -89,6 +89,10 @@ const nav = [['Experience', 'experience'], ['Ranks', 'ranks'], ['Skills', 'skill
   b, strong { font-weight: 600; }
   a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.24em; transition: color 0.2s, text-decoration-color 0.2s; }
   a:hover { color: var(--accent); text-decoration-color: currentColor; }
+  /* Links in the text: warm and underlined. An arrow means it opens another website. */
+  main a:not([class]) { color: var(--accent); text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  main a:not([class]):hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  main a[href^="http"]:not(.btn, .round)::after { content: ""; display: inline-block; width: 0.72em; height: 0.72em; margin-left: 0.22em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 18 18 6M8 6h10v10'/%3E%3C/svg%3E") center / contain no-repeat; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
   ::selection { background: rgba(var(--glow), 0.3); }
   .soft { color: var(--soft); }
