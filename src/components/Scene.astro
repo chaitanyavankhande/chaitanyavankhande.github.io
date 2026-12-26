@@ -323,7 +323,7 @@
         if (text !== shown) { const to = shape(text); fill(fromBuffer, shown ? shape(shown) : to); fill(toBuffer, to); morph = shown && !still.matches ? 0 : 1; shown = text; }
         morph = Math.min(1, morph + dt * 0.75);
         form = still.matches ? 1 : form + (clamp((h - box.top) / (h * 0.62)) - form) * (1 - Math.exp(-dt * 5));
-      } else form = 0;
+      } else { form = 0; shown = ''; }     // start clean next time it comes into view
       const light = root.classList.contains('light') ? 1 : 0, bg = light ? [248 / 255, 248 / 255, 246 / 255] : [8 / 255, 9 / 255, 11 / 255];
       const empty = alpha < 0.004 && dust < 0.004 && !seen;
       if (empty && blank) return;
