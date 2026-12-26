@@ -91,19 +91,15 @@ const education = [
     <div class="stage">
       <ul class="lanes" aria-hidden="true"><li>Project</li><li>Operations</li><li>Finance</li></ul>
       <div class="wrap">
-        <div class="beat">
-          <h3>Work travelled by email.</h3>
-          <p>Project, operations and finance passed tasks around by email, so it was hard to see who owned what.</p>
+        <div class="top">
+          <h3>One system instead of email</h3>
+          <a class="btn" href="./projects/task-system.html">How I designed it<Icon name="out" /></a>
         </div>
-        <div class="beat">
-          <h3>Three teams. 50+ kinds of task.</h3>
-          <p>I gathered the requirements and weighed an event-driven design against a simpler one built around the database. I chose the simpler one.</p>
-        </div>
-        <div class="beat">
-          <h3>One system. One API.</h3>
-          <p>I designed and built the task system that replaced the email.</p>
-          <p class="act"><a class="btn" href="./projects/task-system.html">How I designed it<Icon name="out" /></a></p>
-        </div>
+        <ol class="steps">
+          <li><h4>Work travelled by email.</h4><p>Project, operations and finance passed tasks around, so it was hard to see who owned what.</p></li>
+          <li><h4>Three teams. 50+ kinds of task.</h4><p>I gathered the requirements, weighed an event-driven design against a simpler one built around the database, and chose the simpler one.</p></li>
+          <li><h4>One system. One API.</h4><p>I designed and built the task system that replaced the email.</p></li>
+        </ol>
       </div>
     </div>
   </div>
@@ -271,27 +267,28 @@ const education = [
   .head b { color: var(--ink); font-weight: 500; }
   @media (min-width: 62rem) { .head { grid-template-columns: 1fr auto; align-items: end; } }
 
-  /* Two parts stay on screen while you scroll, so the light behind them can tell the story. */
-  .tale .wrap, .speed .wrap { display: grid; }
-  .beat { padding-block: 2.5rem; }
-  .beat h3 { font-size: clamp(2.5rem, 6.4vw, 6.2rem); line-height: 0.98; letter-spacing: -0.05em; }
-  .beat p { max-width: 34rem; margin-top: 1.3rem; font-size: clamp(1.05rem, 1.35vw, 1.2rem); color: var(--soft); }
+  /* Two full screens where the light behind the words plays by itself. Nothing holds the page still. */
+  .top { display: grid; gap: 1.2rem 3rem; justify-items: start; }
+  .top h3 { font-size: clamp(2.5rem, min(6.4vw, 12vh), 6.6rem); line-height: 0.98; letter-spacing: -0.05em; }
+  .steps { display: grid; gap: 1.2rem 3rem; margin: clamp(1.4rem, 3.6vh, 2.4rem) 0 0; padding: 0; list-style: none; }
+  .steps li { position: relative; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  .steps li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .steps .on::before { transform: none; }
+  .steps h4 { margin: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
+  .steps p { max-width: 27rem; margin-top: 0.35rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
+  @media (min-width: 62rem) { .top { grid-template-columns: 1fr auto; align-items: end; } .steps { grid-template-columns: repeat(3, 1fr); } }
   .lanes { display: none; }
   .tick, .note { display: none; }
   .huge { font-size: clamp(4.2rem, 17vw, 16rem); font-weight: 500; line-height: 0.86; letter-spacing: -0.065em; margin-left: -0.05em; }
   .huge b { font-weight: inherit; }
   .speed .role { max-width: 34rem; }
-  :global(.live) .tale { height: 370vh; margin-top: -8vh; }
-  :global(.live) .speed { height: 250vh; }
-  :global(.live) .stage { position: sticky; top: 0; display: flex; align-items: flex-end; height: 100vh; height: 100svh; overflow: hidden; padding-bottom: clamp(2rem, 7vh, 4.5rem); }
-  :global(.live) .beat { grid-area: 1 / 1; align-self: end; padding: 0; }
-  :global(.live) .beat + .beat { visibility: hidden; }
+  :global(.live) .stage { position: relative; display: flex; align-items: flex-end; min-height: 100vh; min-height: 100svh; padding-bottom: clamp(2rem, 7vh, 4.5rem); }
   :global(.live) .lanes { display: block; opacity: 0; }
   .lanes li { position: absolute; left: max(var(--gutter), calc((100% - 100rem) / 2)); padding: 0.35rem 0.9rem; border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); font-weight: 500; transform: translateY(-50%); }
-  .lanes li:nth-child(1) { top: 17%; color: var(--one); }
-  .lanes li:nth-child(2) { top: 32%; color: var(--two); }
-  .lanes li:nth-child(3) { top: 47%; color: var(--three); }
-  @media (max-width: 43.7rem) { .lanes li:nth-child(1) { top: 16%; } .lanes li:nth-child(2) { top: 30%; } .lanes li:nth-child(3) { top: 44%; } }
+  .lanes li:nth-child(1) { top: 17svh; color: var(--one); }
+  .lanes li:nth-child(2) { top: 32svh; color: var(--two); }
+  .lanes li:nth-child(3) { top: 47svh; color: var(--three); }
+  @media (max-width: 43.7rem) { :global(.live) .tale .stage { padding-top: 47vh; padding-top: 47svh; } .lanes li:nth-child(1) { top: 13svh; } .lanes li:nth-child(2) { top: 24svh; } .lanes li:nth-child(3) { top: 35svh; } }
   :global(.live) .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   :global(.live) .tick { display: inline; }
   :global(.live) .huge { font-size: clamp(8rem, 33vw, 31rem); }
