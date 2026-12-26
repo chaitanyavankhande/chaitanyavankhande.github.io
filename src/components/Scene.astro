@@ -1,0 +1,395 @@
+---
+// One light scene behind the whole home page, drawn on the graphics card (WebGL2, no library).
+// Fifty threads, one for each kind of task, change shape as you scroll:
+// 0 hero, 1 tangled in email, 2 three teams, 3 one system, 4 the search light, 5 the closing horizon.
+// Around 14,000 points stand for records in the search, then form the contest ranks.
+---
+<canvas id="scene" aria-hidden="true"></canvas>
+<style>
+  canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+  :global(.flat) canvas { display: none; }
+</style>
+<script>
+  const root = document.documentElement;
+  const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+
+  const COMMON = `#version 300 es
+  precision highp float;
+  uniform float uT, uScene, uAspect, uScan, uLight, uIntro, uPhone, uShift, uPx;
+  uniform vec2 uCam, uMouse; uniform float uPull;
+  const float F = 2.7475, D = 6.0;            // lens and camera distance
+  #define H (D / F)
+  #define W (D / F * uAspect)
+  float hash(float n) { return fract(sin(n * 91.345 + 4.1) * 43758.5453); }
+  float ease(float x) { x = clamp(x, 0., 1.); return x * x * (3. - 2. * x); }
+  vec4 lens(vec3 p) {
+    float a = uCam.x * .07, b = uCam.y * .05;
+    p.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.xz;
+    p.yz = mat2(cos(b), -sin(b), sin(b), cos(b)) * p.yz;
+    float d = max(D - p.z, .25);
+    return vec4(p.x * F / uAspect, p.y * F, 0., d);
+  }`;
+
+  const THREAD_V = COMMON + `
+  layout(location = 0) in vec3 a;               // along, side, thread
+  out float vS, vSide, vHalf, vA; out vec3 vC; flat out float vId;
+  uniform float uAlpha;
+  float g, r;
+  vec3 place(int k, float s) {
+    float id = a.z, h1 = hash(id), h2 = hash(id + 60.), h3 = hash(id + 130.), side = 1. - g;
+    if (k == 0) {                                // three ribbons twisting into one beam
+      float at = mix(.72, .8, uPhone), u = min(s / at, 1.), open = 1. - ease(u);
+      float cx = mix(.36, .56, uPhone), cy = mix(.31, .54, uPhone), spread = H * mix(.34, .2, uPhone);
+      float turn = .7 + g * 1.5 + u * 5.4 - uT * .17 + r * .55;
+      float x = s < at ? mix(-1.15, cx, u) : mix(cx, 1.35, (s - at) / (1. - at));
+      float y = cy * H + open * (side * spread * 1.02 + r * spread * .62 * cos(turn) + sin(u * 3.6 + uT * .24 + g * 1.7) * spread * .24);
+      float z = open * (r * spread * 1.5 * sin(turn) + (1. - u) * (1.5 - g * .35));
+      return vec3(x * W, y, z);
+    }
+    if (k == 1) {                                // a knot nobody can follow
+      float q = s * 6.2832, t = uT * .09;
+      vec3 p = vec3(
+        sin(q * (1. + floor(h1 * 2.9)) + h2 * 6.28 + t) + .45 * sin(q * 2. + h3 * 6.28 - t),
+        sin(q * (1. + floor(h2 * 2.9)) + h3 * 6.28 - t * 1.2) + .4 * sin(q * 3. + h1 * 6.28),
+        cos(q * (1. + floor(h3 * 2.9)) + h1 * 6.28 + t * .7));
+      p *= 1.35 / sqrt(1. + dot(p, p) * .75);     // round it off into a ball
+      return p * vec3(min(W * mix(.62, .8, uPhone), H * 1.05), min(H * .47, W * .74), min(H * .7, W)) + vec3(mix(W * .3, 0., uPhone), H * mix(.3, .36, uPhone), 0.);
+    }
+    if (k == 2) {                                // each team in its own lane
+      float turn = s * 7. - uT * .22 + g * 2.1 + r * .5;
+      return vec3(mix(-1.3, 1.3, s) * W, H * (mix(.36, .4, uPhone) + side * mix(.3, .28, uPhone)) + r * H * .1 * cos(turn) + sin(s * 5. + uT * .3 + g) * H * .025, r * H * .3 * sin(turn));
+    }
+    if (k == 3) {                                // one system
+      float turn = s * 16. - uT * .5 + id * 2.4;
+      return vec3(mix(-1.3, 1.3, s) * W, H * .3 + .014 * cos(turn), .05 * sin(turn));
+    }
+    if (k == 4) return vec3(uScan * W + .012 * cos(id * 2.4 + s * 9.), mix(-1.3, 1.3, s) * H, .04 * sin(id + s * 9.));
+    float e = pow(abs(2. * s - 1.), 1.5), turn = s * 6. - uT * .17 + g * 1.6 + r * .5;   // opens out again
+    return vec3(mix(-1.2, 1.2, s) * W, H * mix(.4, .5, uPhone) + e * (side * H * .36 + r * H * .2 * cos(turn) + sin(s * 5. + uT * .25 + g) * H * .05), e * (r * H * .5 * sin(turn) + e * 1.1));
+  }
+  vec3 at(float s) {
+    float k = floor(uScene), f = ease(fract(uScene) * 1.6 - hash(a.z + 9.) * .6);
+    vec3 p = place(int(k), s);
+    return f > 0. ? mix(p, place(int(k) + 1, s), f) : p;
+  }
+  void main() {
+    float id = a.z, s = a.x;
+    g = floor(id * 3. / 50.); float from = ceil(g * 50. / 3.), n = ceil((g + 1.) * 50. / 3.) - from;
+    r = (id - from) / (n - 1.) * 2. - 1.;
+    vec4 p = lens(at(s)), q = lens(at(s + .004));
+    p.y += uShift * p.w; q.y += uShift * q.w;
+    vec2 P = p.xy / p.w, Q = q.xy / q.w;
+    vec2 away = (P - uMouse) * vec2(uAspect, 1.); float near = exp(-dot(away, away) * 14.) * uPull * step(uScene, 3.5);
+    P += normalize(away + 1e-4) / vec2(uAspect, 1.) * near * .055;
+    vec2 dir = normalize((Q - p.xy / p.w) * vec2(uAspect, 1.) + 1e-6), nrm = vec2(-dir.y, dir.x);
+    float open0 = 1. - ease(min(s / mix(.72, .8, uPhone), 1.)), w0 = clamp(1. - uScene, 0., 1.), w1 = clamp(1. - abs(uScene - 1.), 0., 1.), w5 = clamp(uScene - 4., 0., 1.);
+    float blur = abs(p.w - D) * .9 * step(.35, abs(p.w - D)) * (abs(p.w - D) - .35);
+    float px = uPx * (.62 + .22 * abs(r)) * D / p.w, wide = px + blur * uPx * 1.5;
+    vHalf = wide; vSide = a.y * (wide * 2.4 + 1.);
+    vA = uAlpha * (px + .25 * (wide - px)) / wide * min(1., px);
+    float merged = clamp(uScene - 2., 0., 1.) * (1. - w5), pinch = pow(abs(2. * s - 1.), 1.5);
+    vA *= mix(1., mix(.4, 1.15, sqrt(open0)), w0) * mix(1., .34, merged) * mix(1., mix(.2, 1., sqrt(pinch)), w5) * mix(1., .55, w1);
+    vA *= mix(1., smoothstep(0., .1, s) * smoothstep(1., .9, s), w1);
+    float search = clamp(uScene - 3., 0., 1.) * (1. - w5);                                // the light stops short of the words
+    vA *= mix(1., smoothstep(mix(-.66, -.42, uPhone), mix(-.3, -.05, uPhone), P.y), search);
+    vA *= smoothstep(uIntro - .16, uIntro - .2, s - hash(id + 5.) * .16);
+    vec3 tint = g < .5 ? vec3(.5, .64, 1.) : g < 1.5 ? vec3(1., .9, .78) : vec3(1., .5, .17);
+    if (uLight > .5) tint = g < .5 ? vec3(.86, .72, .2) : g < 1.5 ? vec3(.74, .78, .8) : vec3(.2, .62, .95);
+    vC = mix(tint, vec3(.66) * (uLight > .5 ? 1.15 : 1.), w1 * .66);
+    vC = mix(vC, uLight > .5 ? vec3(.8, .84, .88) : vec3(1., .83, .6), max(merged, (1. - sqrt(open0)) * w0) * .85);
+    vS = s; vId = id;
+    gl_Position = vec4(P + nrm * vSide * 2. / (uPx * vec2(textureRes()) ), 0., 1.);
+  }`;
+
+  const THREAD_F = `#version 300 es
+  precision highp float;
+  in float vS, vSide, vHalf, vA; in vec3 vC; flat in float vId; out vec4 o;
+  uniform float uT;
+  float hash(float n) { return fract(sin(n * 91.345 + 4.1) * 43758.5453); }
+  void main() {
+    float d = vSide / max(vHalf, .001), body = exp(-d * d * 1.4), light = 0.;
+    for (int i = 0; i < 2; i++) {                // light travelling along the thread
+      float k = vId + float(i) * 71., head = fract(hash(k + 3.) + uT * (.03 + hash(k) * .06)) * 1.1, b = head - vS;
+      if (b > 0.) light += exp(-b * 46.) * step(.35, hash(k + 17.));
+    }
+    o = vec4(vC * body * vA * (1. + light * 7.), 1.);
+  }`;
+
+  const POINT_V = COMMON + `
+  layout(location = 0) in vec4 seed; layout(location = 1) in vec2 from; layout(location = 2) in vec2 to;
+  uniform float uField, uDigits, uDust, uMorph, uForm; uniform vec4 uBox; out vec4 vC;
+  void main() {
+    float h = seed.z, k = seed.w;
+    vec3 warm = uLight > .5 ? vec3(.12, .62, .95) : vec3(1., .56, .2), cool = uLight > .5 ? vec3(.8, .78, .7) : vec3(.62, .72, 1.), pale = uLight > .5 ? vec3(.9) : vec3(1., .93, .84);
+    vec3 p; vec3 c; float a, size;
+    if (uDigits > .001) {
+      float m = ease(uMorph * 1.5 - h * .5), swirl = sin(m * 3.1416), form = ease(uForm * 1.6 - k * .6);
+      vec2 q = mix(from, to, m), n = vec2(sin(h * 40. + q.y * 5. + uT * .5), cos(k * 40. + q.x * 5. - uT * .4));
+      q += n * (swirl * .16 + .004);
+      vec2 s = uBox.xy + q * uBox.zw;
+      s = mix(vec2(hash(k * 77.) * 2.4 - 1.2, hash(h * 53.) * 2.4 - 1.2), s, form);
+      vec2 away = (s - uMouse) * vec2(uAspect, 1.); s += normalize(away + 1e-4) / vec2(uAspect, 1.) * exp(-dot(away, away) * 45.) * .09 * uPull;
+      gl_Position = vec4(s, 0., 1.);
+      float glint = pow(.5 + .5 * sin(uT * .9 + q.x * 3.2 + h * .9), 5.);
+      c = mix(mix(pale, cool, k * .5), warm, glint); a = uDigits * (.62 + 1.1 * glint) * (.3 + .7 * form); size = 1.35 + k * .8;
+      vC = vec4(c, a); gl_PointSize = size * uPx * 1.3; return;
+    }
+    p = vec3((seed.x + (h - .5) * .012) * W * 1.25, (seed.y + (k - .5) * .02) * H * 1.2, 0.);
+    float sx = p.x / W, wave = sin(p.x * 1.7 + uT * .35) * cos(p.y * 1.9 - uT * .27);
+    p.z = wave * .34;
+    float gone = uScan - sx, trail = gone > 0. ? exp(-gone * 5.) : exp(gone * 60.), hit = step(.988, h) * (gone > 0. ? exp(-gone * .7) : 0.);
+    vec3 dust = vec3((hash(h * 91.) * 2. - 1.) * W * 1.3, (hash(k * 37.) * 2. - 1.) * H * 1.3, hash(h * 13. + k) * 5. - 2.5);
+    dust.xy += vec2(sin(uT * .07 + h * 20.), cos(uT * .06 + k * 20.)) * .12;
+    p = mix(dust, p, ease(uField * 1.4 - h * .4));
+    vec4 v = lens(p); gl_Position = vec4(v.xy / v.w, 0., 1.);
+    float b = uField * (.24 + .16 * wave + trail * 1.1);
+    c = mix(cool, warm, clamp(trail * 1.2, 0., 1.)); c = mix(c, warm, hit);
+    a = b + hit * uField * 1.6 + (1. - uField) * uDust * step(.965, h) * (.3 + .5 * k);
+    vC = vec4(c, a); gl_PointSize = uPx * D / v.w * (1.7 + hit * 3. + trail * 1.);
+  }`;
+  const POINT_F = `#version 300 es
+  precision highp float; in vec4 vC; out vec4 o;
+  void main() { vec2 d = gl_PointCoord * 2. - 1.; o = vec4(vC.rgb * vC.a * exp(-dot(d, d) * 2.6), 1.); }`;
+
+  const QUAD_V = `#version 300 es
+  out vec2 uv; void main() { uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
+  // Glow: shrink the picture step by step, then add each step back on the way up.
+  const DOWN_F = `#version 300 es
+  precision highp float; in vec2 uv; out vec4 o; uniform sampler2D tex; uniform vec2 dir;
+  void main() {
+    vec3 c = texture(tex, uv).rgb * 4.;
+    c += texture(tex, uv + dir).rgb + texture(tex, uv - dir).rgb + texture(tex, uv + vec2(dir.x, -dir.y)).rgb + texture(tex, uv - vec2(dir.x, -dir.y)).rgb;
+    o = vec4(min(c / 8., vec3(30.)), 1.);
+  }`;
+  const UP_F = `#version 300 es
+  precision highp float; in vec2 uv; out vec4 o; uniform sampler2D tex; uniform vec2 dir;
+  void main() {
+    vec3 c = texture(tex, uv + vec2(-dir.x * 2., 0.)).rgb + texture(tex, uv + vec2(dir.x * 2., 0.)).rgb + texture(tex, uv + vec2(0., dir.y * 2.)).rgb + texture(tex, uv - vec2(0., dir.y * 2.)).rgb;
+    c += (texture(tex, uv + dir).rgb + texture(tex, uv - dir).rgb + texture(tex, uv + vec2(dir.x, -dir.y)).rgb + texture(tex, uv - vec2(dir.x, -dir.y)).rgb) * 2.;
+    o = vec4(c / 12., 1.);
+  }`;
+  const FINAL_F = `#version 300 es
+  precision highp float; in vec2 uv; out vec4 o; uniform sampler2D sharp, glow; uniform float uLight; uniform vec3 uBg;
+  void main() {
+    vec3 s = texture(sharp, uv).rgb, g = texture(glow, uv).rgb, c;
+    if (uLight > .5) c = uBg * exp(-(s * 1.15 + g * .05));
+    else { c = 1. - exp(-(s * 1.05 + g * .42)); c = 1. - (1. - uBg) * (1. - c); }
+    c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;   // stops banding
+    o = vec4(c, 1.);
+  }`;
+
+  function start(gl: WebGL2RenderingContext) {
+    const program = (vs: string, fs: string) => {
+      const p = gl.createProgram()!;
+      for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
+        const s = gl.createShader(type)!;
+        gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+      const at: Record<string, WebGLUniformLocation> = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i)!.name; at[n] = gl.getUniformLocation(p, n)!; }
+      return { p, at };
+    };
+    const threadV = THREAD_V.replace('uniform float uAlpha;', 'uniform float uAlpha; uniform vec2 uRes;').replace('/ (uPx * vec2(textureRes()) )', '/ uRes');
+    const threads = program(threadV, THREAD_F), points = program(POINT_V, POINT_F), down = program(QUAD_V, DOWN_F), up = program(QUAD_V, UP_F), final = program(QUAD_V, FINAL_F);
+
+    // Fifty ribbons of 260 steps.
+    const STEPS = 260, verts: number[] = [], index: number[] = [];
+    for (let i = 0; i < 50; i++) for (let j = 0; j <= STEPS; j++) {
+      const v = verts.length / 3;
+      verts.push(j / STEPS, -1, i, j / STEPS, 1, i);
+      if (j < STEPS) index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+    }
+    const upload = (data: Float32Array, use: number = gl.STATIC_DRAW) => { const b = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, use); return b; };
+    const attribute = (slot: number, size: number) => { gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 0, 0); };
+    const ribbon = gl.createVertexArray()!; gl.bindVertexArray(ribbon);
+    upload(new Float32Array(verts)); attribute(0, 3);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
+
+    const small = innerWidth < 700, cols = small ? 84 : 168, rows = small ? 100 : 84, COUNT = cols * rows;
+    const seeds = new Float32Array(COUNT * 4);
+    for (let i = 0; i < COUNT; i++) seeds.set([((i % cols) / (cols - 1)) * 2 - 1, (Math.floor(i / cols) / (rows - 1)) * 2 - 1, Math.random(), Math.random()], i * 4);
+    const cloud = gl.createVertexArray()!; gl.bindVertexArray(cloud);
+    upload(seeds); attribute(0, 4);
+    const fromBuffer = upload(new Float32Array(COUNT * 2), gl.DYNAMIC_DRAW); attribute(1, 2);
+    const toBuffer = upload(new Float32Array(COUNT * 2), gl.DYNAMIC_DRAW); attribute(2, 2);
+    const plain = gl.createVertexArray()!;
+
+    // Turn a number into points by drawing it once and picking pixels from it.
+    const shapes = new Map<string, Float32Array>();
+    const shape = (text: string) => {
+      let out = shapes.get(text);
+      if (out) return out;
+      const c = document.createElement('canvas'); c.width = 660; c.height = 300;
+      const x = c.getContext('2d', { willReadFrequently: true })!;
+      x.font = '600 380px "Instrument Sans", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.letterSpacing = '-14px';
+      x.fillText(text, 323, 284, 650);
+      const d = x.getImageData(0, 0, 660, 300).data, spots: number[] = [];
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 140) spots.push((i - 3) / 4);
+      out = new Float32Array(COUNT * 2);
+      for (let i = 0; i < COUNT; i++) {
+        const s = spots[Math.floor(Math.random() * spots.length)];
+        out[i * 2] = ((s % 660) + Math.random()) / 330 - 1; out[i * 2 + 1] = 1 - (Math.floor(s / 660) + Math.random()) / 150;
+      }
+      shapes.set(text, out); return out;
+    };
+    const fill = (b: WebGLBuffer, data: Float32Array) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); };
+
+    const deep = !!gl.getExtension('EXT_color_buffer_float');
+    gl.getExtension('OES_texture_float_linear');
+    type Target = { f: WebGLFramebuffer; t: WebGLTexture; w: number; h: number };
+    let targets: Target[] = [];
+    const target = (w: number, h: number): Target => {
+      const t = gl.createTexture()!, f = gl.createFramebuffer()!;
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, deep ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, deep ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      return { f, t, w, h };
+    };
+
+    let w = 0, h = 0, dpr = 1, sharp = small ? 2 : 1.75;
+    const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q);
+    const hero = $('.hero')!, story = $('.tale')!, speed = $('.speed')!, ranks = $('.ranks')!, digits = $('.digits')!, contact = $('.contact')!, bar = $('.bar')!;
+    const beats = [...document.querySelectorAll<HTMLElement>('.beat')], lanes = $('.lanes')!, count = $('.count')!;
+
+    // What the scene should look like at each point down the page.
+    type Stop = [y: number, scene: number, alpha: number, shift: number, field: number, dust: number];
+    let stops: Stop[] = [];
+    function measure() {
+      const top = (e: Element) => e.getBoundingClientRect().top + scrollY, vh = h;
+      const live = root.classList.contains('live'), a = top(story), aEnd = a + story.offsetHeight - vh, b = top(speed), bEnd = b + speed.offsetHeight - vh, c = Math.max(top(contact) + contact.offsetHeight - vh, bEnd + vh * 2);
+      const step = (p: number) => a + (aEnd - a) * p;
+      stops = live
+        ? [[0, 0, 1, 0, 0, 1], [Math.min(vh * 0.7, a - vh - 1), 0.05, 0, 1.4, 0, 0.7], [a - vh, 1, 0, -2, 0, 0.7], [a - vh * 0.6, 1, 0.9, -1.2, 0, 0.6], [a, 1, 1, 0, 0, 0.6], [step(0.24), 1, 1, 0, 0, 0.6], [step(0.42), 2, 1, 0, 0, 0.5], [step(0.6), 2, 1, 0, 0, 0.5], [step(0.78), 3, 1, 0, 0, 0.5], [aEnd, 3, 1, 0, 0, 0.5], [b, 4, 1, 0, 1, 0], [bEnd, 4, 1, 0, 1, 0], [bEnd + vh * 0.55, 4, 0, 0, 0, 0], [c - vh * 0.75, 5, 0, 0, 0, 0], [c - vh * 0.12, 5, 1, 0, 0, 0.8]]
+        : [[0, 0, 1, 0, 0, 1], [vh * 0.9, 0, 0, 1.4, 0, 0], [c - vh * 0.75, 5, 0, 0, 0, 0], [c, 5, 1, 0, 0, 0.8]];
+    }
+    function goal(y: number) {
+      let i = 0;
+      while (i < stops.length - 2 && y > stops[i + 1][0]) i++;
+      const p = stops[i], q = stops[i + 1], f = Math.min(1, Math.max(0, (y - p[0]) / (q[0] - p[0] || 1)));
+      return p.slice(1).map((v, n) => v + (q[n + 1] - v) * f);
+    }
+
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, sharp);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      for (const t of targets) { gl.deleteTexture(t.t); gl.deleteFramebuffer(t.f); }
+      const q = (n: number) => [Math.max(1, Math.round(canvas.width / n)), Math.max(1, Math.round(canvas.height / n))] as const;
+      targets = [target(canvas.width, canvas.height), ...[2, 4, 8, 16, 32, 64].map((n) => target(...q(n)))];
+      measure();
+    }
+
+    const clamp = (x: number) => Math.min(1, Math.max(0, x)), ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
+    let now: number[] = [], clock = 8, last = 0, sweep = -0.1, seconds = 60, intro = still.matches ? 2 : 0;
+    let mouse = [0, 0], cam = [0, 0], spot = [9, 9], pull = 0, over = false, morph = 1, form = 0, shown = '', blank = false;
+
+    // Text that follows the scroll in the two pinned parts.
+    function words(y: number) {
+      if (!root.classList.contains('live')) return;
+      const a = story.getBoundingClientRect(), p = clamp(-a.top / (a.height - h || 1));
+      [[-1, 0, 0.24, 0.32], [0.34, 0.42, 0.58, 0.66], [0.68, 0.77, 2, 3]].forEach(([i, o, x, z], n) => {
+        const on = Math.min(ease((p - i) / (o - i)), 1 - ease((p - x) / (z - x))), el = beats[n];
+        el.style.opacity = String(on); el.style.transform = `translateY(${(p < o ? 1 - on : on - 1) * 26}px)`; el.style.visibility = on < 0.02 ? 'hidden' : 'visible';
+      });
+      lanes.style.opacity = String(Math.min(ease((p - 0.38) / 0.08), 1 - ease((p - 0.6) / 0.07)));
+      const b = speed.getBoundingClientRect(), q = clamp((-b.top / (b.height - h || 1) - 0.12) / 0.6);
+      seconds = Math.round(60 * Math.pow(1 / 20, ease(q)));
+      if (count.textContent !== String(seconds)) count.textContent = String(seconds);
+    }
+
+    function pass(prog: { p: WebGLProgram; at: Record<string, WebGLUniformLocation> }, from: Target, to: Target) {
+      gl.useProgram(prog.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to.f); gl.viewport(0, 0, to.w, to.h);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.t);
+      gl.uniform1i(prog.at.tex, 0); gl.uniform2f(prog.at.dir, 0.5 / from.w, 0.5 / from.h); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function draw(dt: number) {
+      const want = goal(scrollY), quick = still.matches || !now.length ? 1 : 1 - Math.exp(-dt * 7);
+      now = want.map((v, i) => (now.length && i !== 2 ? now[i] + (v - now[i]) * quick : v));   // position keeps up with the page exactly
+      const [scene, alpha, shift, field, dust] = now;
+      if (!still.matches) { clock += dt; intro = Math.min(2, intro + dt * 0.62); }
+      const soft = 1 - Math.exp(-dt * 4);
+      cam = cam.map((v, i) => v + (mouse[i] - v) * soft); pull += ((over ? 1 : 0) - pull) * soft;
+      if (over) spot = spot[0] > 5 ? [mouse[0], mouse[1]] : spot.map((v, i) => v + (mouse[i] - v) * Math.min(1, dt * 12));
+      words(scrollY);
+      bar.classList.toggle('clear', root.classList.contains('live') && [story, speed, contact].some((e) => { const b = e.getBoundingClientRect(); return b.top <= 0 && b.bottom > 90; }));
+      // The search light crosses the records in exactly the number of seconds shown.
+      if (field > 0.3) { sweep += (dt * 2.3) / seconds; if (sweep > 1.15) sweep = -1.15; } else sweep = -0.1;
+      const box = digits.getBoundingClientRect(), seen = box.bottom > -40 && box.top < h + 40;
+      if (seen) {
+        const text = digits.dataset.rank ?? '112';
+        if (text !== shown) { const to = shape(text); fill(fromBuffer, shown ? shape(shown) : to); fill(toBuffer, to); morph = shown && !still.matches ? 0 : 1; shown = text; }
+        morph = Math.min(1, morph + dt * 0.75);
+        form = still.matches ? 1 : form + (clamp((h - box.top) / (h * 0.62)) - form) * (1 - Math.exp(-dt * 5));
+      } else form = 0;
+      const light = root.classList.contains('light') ? 1 : 0, bg = light ? [248 / 255, 248 / 255, 246 / 255] : [8 / 255, 9 / 255, 11 / 255];
+      const empty = alpha < 0.004 && field < 0.004 && dust < 0.004 && !seen;
+      if (empty && blank) return;
+      blank = empty;
+
+      const main = targets[0], px = dpr * Math.min(1.25, Math.max(0.85, h / 800));
+      const set = (u: Record<string, WebGLUniformLocation>) => {
+        const all: Record<string, number> = { uT: clock, uScene: Math.min(4.999, scene), uAspect: w / h, uScan: sweep, uLight: light, uIntro: intro, uPhone: ease((1.15 - w / h) / 0.5), uShift: shift, uPx: px, uAlpha: alpha, uPull: pull, uField: field, uDust: dust, uMorph: morph, uForm: form };
+        for (const k in all) if (u[k]) gl.uniform1f(u[k], all[k]);
+        if (u.uCam) gl.uniform2f(u.uCam, cam[0], cam[1]);
+        if (u.uMouse) gl.uniform2f(u.uMouse, spot[0], spot[1]);
+        if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height);
+      };
+      gl.bindFramebuffer(gl.FRAMEBUFFER, main.f); gl.viewport(0, 0, main.w, main.h);
+      gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      if (alpha > 0.004) { gl.useProgram(threads.p); set(threads.at); gl.bindVertexArray(ribbon); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); }
+      if (field > 0.004 || dust > 0.004 || seen) {
+        gl.useProgram(points.p); set(points.at); gl.bindVertexArray(cloud);
+        if (field > 0.004 || dust > 0.004) { gl.uniform1f(points.at.uDigits, 0); gl.drawArrays(gl.POINTS, 0, COUNT); }
+        if (seen) {
+          gl.uniform1f(points.at.uDigits, small ? 0.8 : 1);
+          gl.uniform4f(points.at.uBox, ((box.left + box.width / 2) / w) * 2 - 1, 1 - ((box.top + box.height / 2) / h) * 2, box.width / w, box.height / h);
+          gl.drawArrays(gl.POINTS, 0, COUNT);
+        }
+      }
+      gl.disable(gl.BLEND); gl.bindVertexArray(plain);
+      for (let i = 1; i < targets.length; i++) pass(down, targets[i - 1], targets[i]);
+      gl.enable(gl.BLEND);
+      for (let i = targets.length - 1; i > 1; i--) pass(up, targets[i], targets[i - 1]);
+      gl.disable(gl.BLEND);
+      gl.useProgram(final.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+      [main, targets[1]].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t.t); });
+      gl.uniform1i(final.at.sharp, 0); gl.uniform1i(final.at.glow, 1);
+      gl.uniform1f(final.at.uLight, light); gl.uniform3f(final.at.uBg, bg[0], bg[1], bg[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    let raf = 0, slow = 0, frames = 0;
+    const frame = (ms: number) => {
+      const gap = ms - last; last = ms;
+      // On a slow machine, draw fewer pixels.
+      if (gap < 400 && !blank) { slow += gap; if (++frames === 40) { if (slow / 40 > 24 && sharp > 0.6) { sharp = Math.max(0.6, Math.min(sharp, dpr) * 0.75); size(); } slow = frames = 0; } }
+      draw(Math.min(0.05, gap / 1000));
+      raf = still.matches || document.hidden ? 0 : requestAnimationFrame(frame);
+    };
+    const wake = () => { if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    const refresh = () => { blank = false; wake(); };
+    size();
+    new ResizeObserver(() => { if (w !== canvas.clientWidth || h !== canvas.clientHeight) size(); refresh(); }).observe(canvas);
+    new ResizeObserver(() => { measure(); wake(); }).observe(document.body);
+    document.addEventListener('visibilitychange', wake);
+    document.addEventListener('themechange', refresh);
+    document.addEventListener('rankchange', wake);
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse = [(e.clientX / w) * 2 - 1, 1 - (e.clientY / h) * 2]; over = true; } }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { over = false; });
+    canvas.addEventListener('webglcontextlost', () => flat());
+    document.fonts.ready.then(() => { shapes.clear(); if (shown) { const s = shape(shown); fill(fromBuffer, s); fill(toBuffer, s); } measure(); wake(); });
+  }
+
+  // Without a graphics card the page falls back to a plain layout with a still picture.
+  function flat() { document.querySelector('.bar')?.classList.remove('clear'); root.classList.remove('live'); root.classList.add('flat'); }
+  try { if (gl) start(gl); else flat(); } catch (e) { console.warn(e); flat(); }
+</script>

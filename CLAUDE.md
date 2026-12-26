@@ -6,10 +6,11 @@
 - Keep it a fast static site: no framework, no tracking, no remote fonts.
 - After any change, run `npm run build` and look at the page at 390px and 1440px wide.
 - Lead with the systems I built and how I work. Speed results are supporting proof, and AI comes second until there is a live AI project.
-- The first screen must make sense without any click. The threads in the hero may move; nothing else moves except blocks settling in once. Everything stands still for people who ask for reduced motion.
+- The first screen must make sense without any click or scroll. One light scene (`Scene.astro`, WebGL2, no library) runs behind the home page and follows the scroll. Two parts (`.tale`, `.speed`) stay pinned while it moves. Everything stands still, and nothing is pinned, for people who ask for reduced motion or whose browser cannot draw it. Every fact must also be in the HTML.
 - Say "team services" beside "millions of requests a day". Name the divisions beside any contest rank.
 - `index.astro` is the default. A recruiter should get the whole picture from it in under a minute, so nothing new goes on it unless something else comes off. Keep it under about 620 words.
-- The look must feel premium: near-black, Instrument Sans, large calm headings, wide spacing, hairline panels, one warm accent (`--accent`) used sparingly. The hero threads (`Threads.astro`) are the one memorable thing: 50 threads for 50 kinds of task, from three teams, becoming one beam. Do not make it look like any one reference site.
+- The look must feel premium: near-black, Instrument Sans, very large calm headings that use the full width, hairlines instead of boxes, one warm accent (`--accent`) used sparingly. The scene tells the true story: 50 threads for 50 kinds of task, tangled in email, sorted into three teams, joined into one system. The search light crosses the screen in exactly the number of seconds shown, so never change one without the other. Do not make it look like any one reference site.
+- `v1-premium` (commit 6581734) is the earlier version to go back to.
 - Tool logos come from `simple-icons`. A tool without a clear logo gets a dot.
 - No line about who built the site.
 - Dark is the default and light is one click away. Both must look finished. Colours come from the variables in `Site.astro`.

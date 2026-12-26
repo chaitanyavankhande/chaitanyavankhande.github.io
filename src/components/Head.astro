@@ -2,7 +2,7 @@
 interface Props { title: string; description: string; /** "./" on top-level pages, "../" inside projects. */ root: string; /** Font file and family used by the page. */ face?: [string, string] }
 const { title, description, root, face = ['instrument-sans', 'Instrument Sans'] } = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
-const card = new URL('/card.png', Astro.site);
+const card = new URL('/card.jpg', Astro.site);
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
