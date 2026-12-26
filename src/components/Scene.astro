@@ -1,8 +1,8 @@
 ---
 // One light scene behind the whole home page, drawn on the graphics card (WebGL2, no library).
 // Fifty threads, one for each kind of task, change shape as you scroll:
-// 0 hero, 1 tangled in email, 2 three teams, 3 one system, 4 the search light, 5 the closing horizon.
-// Around 14,000 points stand for records in the search, then form the contest ranks.
+// 0 hero, 1 tangled in email, 2 three teams, 3 one system, 4 the closing horizon.
+// Around 14,000 points write the search times and the contest ranks. Nothing moves behind text that has to be read.
 ---
 <canvas id="scene" aria-hidden="true"></canvas>
 <style>
@@ -17,7 +17,7 @@
 
   const COMMON = `#version 300 es
   precision highp float;
-  uniform float uT, uScene, uAspect, uScan, uLight, uIntro, uPhone, uShift, uPx;
+  uniform float uT, uScene, uAspect, uLight, uIntro, uPhone, uShift, uPx;
   uniform vec2 uCam, uMouse; uniform float uPull;
   const float F = 2.7475, D = 6.0;            // lens and camera distance
   #define H (D / F)
@@ -55,7 +55,7 @@
         sin(q * (1. + floor(h2 * 2.9)) + h3 * 6.28 - t * 1.2) + .4 * sin(q * 3. + h1 * 6.28),
         cos(q * (1. + floor(h3 * 2.9)) + h1 * 6.28 + t * .7));
       p *= 1.35 / sqrt(1. + dot(p, p) * .75);     // round it off into a ball
-      return p * vec3(min(W * mix(.62, .8, uPhone), H * 1.05), min(H * .47, W * .6), min(H * .7, W)) + vec3(mix(W * .3, 0., uPhone), H * mix(.3, .5, uPhone), 0.);
+      return p * vec3(min(W * mix(.62, .8, uPhone), H * 1.05), min(H * mix(.37, .47, uPhone), W * .6), min(H * .7, W)) + vec3(mix(W * .3, 0., uPhone), H * mix(.34, .5, uPhone), 0.);
     }
     if (k == 2) {                                // each team in its own lane
       float turn = s * 7. - uT * .22 + g * 2.1 + r * .5;
@@ -65,7 +65,6 @@
       float turn = s * 16. - uT * .5 + id * 2.4;
       return vec3(mix(-1.3, 1.3, s) * W, H * mix(.3, .52, uPhone) + .014 * cos(turn), .05 * sin(turn));
     }
-    if (k == 4) return vec3(uScan * W + .012 * cos(id * 2.4 + s * 9.), mix(-1.3, 1.3, s) * H, .04 * sin(id + s * 9.));
     float e = pow(abs(2. * s - 1.), 1.5), turn = s * 6. - uT * .17 + g * 1.6 + r * .5;   // opens out again
     return vec3(mix(-1.2, 1.2, s) * W, H * mix(.4, .5, uPhone) + e * (side * H * .36 + r * H * .2 * cos(turn) + sin(s * 5. + uT * .25 + g) * H * .05), e * (r * H * .5 * sin(turn) + e * 1.1));
   }
@@ -81,19 +80,17 @@
     vec4 p = lens(at(s)), q = lens(at(s + .004));
     p.y += uShift * p.w; q.y += uShift * q.w;
     vec2 P = p.xy / p.w, Q = q.xy / q.w;
-    vec2 away = (P - uMouse) * vec2(uAspect, 1.); float near = exp(-dot(away, away) * 14.) * uPull * step(uScene, 3.5);
+    vec2 away = (P - uMouse) * vec2(uAspect, 1.); float near = exp(-dot(away, away) * 14.) * uPull;
     P += normalize(away + 1e-4) / vec2(uAspect, 1.) * near * .055;
     vec2 dir = normalize((Q - p.xy / p.w) * vec2(uAspect, 1.) + 1e-6), nrm = vec2(-dir.y, dir.x);
-    float open0 = 1. - ease(min(s / mix(.72, .8, uPhone), 1.)), w0 = clamp(1. - uScene, 0., 1.), w1 = clamp(1. - abs(uScene - 1.), 0., 1.), w5 = clamp(uScene - 4., 0., 1.);
+    float open0 = 1. - ease(min(s / mix(.72, .8, uPhone), 1.)), w0 = clamp(1. - uScene, 0., 1.), w1 = clamp(1. - abs(uScene - 1.), 0., 1.), w4 = clamp(uScene - 3., 0., 1.);
     float blur = abs(p.w - D) * .9 * step(.35, abs(p.w - D)) * (abs(p.w - D) - .35);
     float px = uPx * (.62 + .22 * abs(r)) * D / p.w, wide = px + blur * uPx * 1.5;
     vHalf = wide; vSide = a.y * (wide * 2.4 + 1.);
     vA = uAlpha * (px + .25 * (wide - px)) / wide * min(1., px);
-    float merged = clamp(uScene - 2., 0., 1.) * (1. - w5), pinch = pow(abs(2. * s - 1.), 1.5);
-    vA *= mix(1., mix(.4, 1.15, sqrt(open0)), w0) * mix(1., .34, merged) * mix(1., mix(.2, 1., sqrt(pinch)), w5) * mix(1., .55, w1);
+    float merged = clamp(uScene - 2., 0., 1.) * (1. - w4), pinch = pow(abs(2. * s - 1.), 1.5);
+    vA *= mix(1., mix(.4, 1.15, sqrt(open0)), w0) * mix(1., .34, merged) * mix(1., mix(.2, 1., sqrt(pinch)), w4) * mix(1., .55, w1);
     vA *= mix(1., smoothstep(0., .1, s) * smoothstep(1., .9, s), w1);
-    float search = clamp(uScene - 3., 0., 1.) * (1. - w5);                                // the light stops short of the words
-    vA *= mix(1., smoothstep(mix(-.66, -.42, uPhone), mix(-.3, -.05, uPhone), P.y), search);
     vA *= smoothstep(uIntro - .16, uIntro - .2, s - hash(id + 5.) * .16);
     vec3 tint = g < .5 ? vec3(.5, .64, 1.) : g < 1.5 ? vec3(1., .9, .78) : vec3(1., .5, .17);
     if (uLight > .5) tint = g < .5 ? vec3(.86, .72, .2) : g < 1.5 ? vec3(.74, .78, .8) : vec3(.2, .62, .95);
@@ -119,35 +116,28 @@
 
   const POINT_V = COMMON + `
   layout(location = 0) in vec4 seed; layout(location = 1) in vec2 from; layout(location = 2) in vec2 to;
-  uniform float uField, uDigits, uDust, uMorph, uForm; uniform vec4 uBox; out vec4 vC;
+  uniform float uDigits, uDust, uMorph, uForm; uniform vec4 uBox; out vec4 vC;
   void main() {
     float h = seed.z, k = seed.w;
     vec3 warm = uLight > .5 ? vec3(.12, .62, .95) : vec3(1., .56, .2), cool = uLight > .5 ? vec3(.8, .78, .7) : vec3(.62, .72, 1.), pale = uLight > .5 ? vec3(.9) : vec3(1., .93, .84);
-    vec3 p; vec3 c; float a, size;
+    vec3 p, c; float a, size;
     if (uDigits > .001) {
       float m = ease(uMorph * 1.5 - h * .5), swirl = sin(m * 3.1416), form = ease(uForm * 1.6 - k * .6);
       vec2 q = mix(from, to, m), n = vec2(sin(h * 40. + q.y * 5. + uT * .5), cos(k * 40. + q.x * 5. - uT * .4));
       q += n * (swirl * .16 + .004);
       vec2 s = uBox.xy + q * uBox.zw;
-      s = mix(vec2(hash(k * 77.) * 2.4 - 1.2, hash(h * 53.) * 2.4 - 1.2), s, form);
+      s = mix(uBox.xy + vec2(cos(k * 40.), sin(k * 40.)) * pow(hash(h * 53.), .7) * uBox.zw * vec2(1.05, 1.35), s, form);   // gathers inside its own space, clear of the words
       vec2 away = (s - uMouse) * vec2(uAspect, 1.); s += normalize(away + 1e-4) / vec2(uAspect, 1.) * exp(-dot(away, away) * 45.) * .09 * uPull;
       gl_Position = vec4(s, 0., 1.);
       float glint = pow(.5 + .5 * sin(uT * .9 + q.x * 3.2 + h * .9), 5.);
       c = mix(mix(pale, cool, k * .5), warm, glint); a = uDigits * (.62 + 1.1 * glint) * (.3 + .7 * form); size = 1.35 + k * .8;
       vC = vec4(c, a); gl_PointSize = size * uPx * 1.3; return;
     }
-    p = vec3((seed.x + (h - .5) * .012) * W * 1.25, (seed.y + (k - .5) * .02) * H * 1.2, 0.);
-    float sx = p.x / W, wave = sin(p.x * 1.7 + uT * .35) * cos(p.y * 1.9 - uT * .27);
-    p.z = wave * .34;
-    float gone = uScan - sx, trail = gone > 0. ? exp(-gone * 5.) : exp(gone * 60.), hit = step(.988, h) * (gone > 0. ? exp(-gone * .7) : 0.);
     vec3 dust = vec3((hash(h * 91.) * 2. - 1.) * W * 1.3, (hash(k * 37.) * 2. - 1.) * H * 1.3, hash(h * 13. + k) * 5. - 2.5);
     dust.xy += vec2(sin(uT * .07 + h * 20.), cos(uT * .06 + k * 20.)) * .12;
-    p = mix(dust, p, ease(uField * 1.4 - h * .4));
+    p = dust;
     vec4 v = lens(p); gl_Position = vec4(v.xy / v.w, 0., 1.);
-    float b = uField * (.24 + .16 * wave + trail * 1.1);
-    c = mix(cool, warm, clamp(trail * 1.2, 0., 1.)); c = mix(c, warm, hit);
-    a = b + hit * uField * 1.6 + (1. - uField) * uDust * step(.965, h) * (.3 + .5 * k);
-    vC = vec4(c, a); gl_PointSize = uPx * D / v.w * (1.7 + hit * 3. + trail * 1.);
+    vC = vec4(mix(warm, cool, step(.4, k)), uDust * step(.965, h) * (.3 + .5 * k)); gl_PointSize = uPx * D / v.w * 1.7;
   }`;
   const POINT_F = `#version 300 es
   precision highp float; in vec4 vC; out vec4 o;
@@ -226,8 +216,9 @@
       if (out) return out;
       const c = document.createElement('canvas'); c.width = 660; c.height = 300;
       const x = c.getContext('2d', { willReadFrequently: true })!;
-      x.font = '600 380px "Instrument Sans", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.letterSpacing = '-14px';
-      x.fillText(text, 323, 284, 650);
+      const tall = text.includes('s') ? 320 : 380;
+      x.font = `600 ${tall}px "Instrument Sans", Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.letterSpacing = '-14px';
+      x.fillText(text, 323, 150 + tall * 0.353, 650);
       const d = x.getImageData(0, 0, 660, 300).data, spots: number[] = [];
       for (let i = 3; i < d.length; i += 4) if (d[i] > 140) spots.push((i - 3) / 4);
       out = new Float32Array(COUNT * 2);
@@ -254,19 +245,19 @@
 
     let w = 0, h = 0, dpr = 1, sharp = 2;
     const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q);
-    const hero = $('.hero')!, story = $('.tale')!, speed = $('.speed')!, ranks = $('.ranks')!, digits = $('.digits')!, contact = $('.contact')!, bar = $('.bar')!;
-    const steps = [...document.querySelectorAll<HTMLElement>('.steps li')], lanes = $('.lanes')!, count = $('.count')!;
+    const hero = $('.hero')!, story = $('.tale')!, dots = $('#speed-dots')!, contact = $('.contact')!, bar = $('.bar')!;
+    const steps = [...document.querySelectorAll<HTMLElement>('.steps li')], lanes = $('.lanes')!, boxes = [...document.querySelectorAll<HTMLElement>('.digits')];
 
     // What the scene should look like at each point down the page.
-    type Stop = [y: number, scene: number, alpha: number, shift: number, field: number, dust: number];
+    type Stop = [y: number, scene: number, alpha: number, shift: number, dust: number];
     let stops: Stop[] = [];
     const STORY = -1;                          // the story part plays by itself, so its shape comes from the clock
     function measure() {
       const top = (e: Element) => e.getBoundingClientRect().top + scrollY, vh = h;
-      const live = root.classList.contains('live'), a = top(story), b = top(speed), c = Math.max(top(contact) + contact.offsetHeight - vh, b + vh * 2);
+      const live = root.classList.contains('live'), a = top(story), c = Math.max(top(contact) + contact.offsetHeight - vh, a + vh * 3);
       stops = live
-        ? [[0, 0, 1, 0, 0, 1], [Math.min(vh * 0.7, a - vh - 1), 0.05, 0, 1.4, 0, 0.7], [a - vh, STORY, 0, -2, 0, 0.7], [a - vh * 0.6, STORY, 0.9, -1.2, 0, 0.6], [a, STORY, 1, 0, 0, 0.6], [b - vh * 0.5, 3.5, 0.4, 2 * (b - vh * 0.5 - a) / vh, 0.3, 0.3], [b - vh * 0.15, 4, 1, 0, 1, 0], [b + vh * 0.1, 4, 1, 0, 1, 0], [b + vh * 0.6, 4, 0, 0, 0, 0], [c - vh * 0.75, 5, 0, 0, 0, 0], [c - vh * 0.12, 5, 1, 0, 0, 0.8]]
-        : [[0, 0, 1, 0, 0, 1], [vh * 0.9, 0, 0, 1.4, 0, 0], [c - vh * 0.75, 5, 0, 0, 0, 0], [c, 5, 1, 0, 0, 0.8]];
+        ? [[0, 0, 1, 0, 1], [Math.min(vh * 0.7, a - vh - 1), 0.05, 0, 1.4, 0.7], [a - vh, STORY, 0, -2, 0.7], [a - vh * 0.6, STORY, 0.9, -1.2, 0.6], [a, STORY, 1, 0, 0.6], [a + vh * 0.5, STORY, 0.8, 1, 0.3], [a + vh, STORY, 0, 2, 0], [c - vh * 0.75, 4, 0, 0, 0], [c - vh * 0.12, 4, 1, 0, 0.8]]
+        : [[0, 0, 1, 0, 1], [vh * 0.9, 0, 0, 1.8, 0], [c - vh * 0.75, 4, 0, 0, 0], [c, 4, 1, 0, 0.8]];
     }
     function goal(y: number) {
       let i = 0;
@@ -286,21 +277,21 @@
     }
 
     const clamp = (x: number) => Math.min(1, Math.max(0, x)), ease = (x: number) => { x = clamp(x); return x * x * (3 - 2 * x); };
-    let now: number[] = [], clock = 8, last = 0, sweep = -0.1, seconds = 60, act = 1, aim = 0, told = 0, counted = 0, picked = -1, intro = still.matches ? 2 : 0;
-    let mouse = [0, 0], cam = [0, 0], spot = [9, 9], pull = 0, over = false, morph = 1, form = 0, shown = '', blank = false;
+    let now: number[] = [], clock = 8, last = 0, act = 1, aim = 0, told = 0, counted = 0, picked = -1, intro = still.matches ? 2 : 0;
+    let mouse = [0, 0], cam = [0, 0], spot = [9, 9], pull = 0, over = false, morph = 1, form = 0, shown = '', current: HTMLElement | null = null, blank = false;
 
     // The two parts that play by themselves, starting again each time you come back to them.
     function play(dt: number) {
       if (!root.classList.contains('live')) return;
-      const a = story.getBoundingClientRect(), b = speed.getBoundingClientRect();
+      const a = story.getBoundingClientRect(), b = dots.getBoundingClientRect();
       if (a.top > h * 0.95 || a.bottom < 0) { told = 0; act = 1; picked = -1; } else if (a.top < h * 0.4) told += dt;
       aim = picked >= 0 ? picked : told < 1 ? 0 : told < 3.6 ? 1 : 2;
       act += Math.max(-dt * 0.75, Math.min(dt * 0.75, aim + 1 - act));
       steps.forEach((el, i) => el.classList.toggle('on', a.top < h * 0.6 && (picked >= 0 ? i === picked : i <= aim)));
       lanes.style.opacity = String(ease(1 - Math.abs(act - 2) * 3));
-      if (b.top > h * 0.95 || b.bottom < 0) counted = 0; else if (b.top < h * 0.4) counted += dt;
-      seconds = Math.round(60 * Math.pow(1 / 20, ease((counted - 0.5) / 3.2)));
-      if (count.textContent !== String(seconds)) count.textContent = String(seconds);
+      // The dots write 60 s, wait, then settle on 3 s.
+      if (b.top > h || b.bottom < 0) counted = 0; else if (b.top < h * 0.6) counted += dt;
+      dots.dataset.text = counted < 2.6 ? '60 s' : '3 s';
     }
     // Pointing at a step shows it.
     steps.forEach((el, i) => {
@@ -318,29 +309,29 @@
       play(dt);
       const want = goal(scrollY), quick = still.matches || !now.length ? 1 : 1 - Math.exp(-dt * 7);
       now = want.map((v, i) => (now.length && i !== 2 ? now[i] + (v - now[i]) * quick : v));   // position keeps up with the page exactly
-      const [scene, alpha, shift, field, dust] = now;
+      const [scene, alpha, shift, dust] = now;
       if (!still.matches) { clock += dt; intro = Math.min(2, intro + dt * 0.62); }
       const soft = 1 - Math.exp(-dt * 4);
       cam = cam.map((v, i) => v + (mouse[i] - v) * soft); pull += ((over ? 1 : 0) - pull) * soft;
       if (over) spot = spot[0] > 5 ? [mouse[0], mouse[1]] : spot.map((v, i) => v + (mouse[i] - v) * Math.min(1, dt * 12));
-      bar.classList.toggle('clear', root.classList.contains('live') && [[story, 0.35], [speed, 0.1], [contact, 1]].some(([e, far]) => { const t = (e as HTMLElement).getBoundingClientRect().top; return t <= 40 && t > -h * (far as number); }));
-      // The search light crosses the records in exactly the number of seconds shown.
-      if (field > 0.3) { sweep += (dt * 2) / seconds; if (sweep > 1.15) sweep = -1.15; } else sweep = -0.1;
-      const box = digits.getBoundingClientRect(), seen = box.bottom > -40 && box.top < h + 40;
+      bar.classList.toggle('clear', root.classList.contains('live') && [[story, 0.35], [contact, 1]].some(([e, far]) => { const t = (e as HTMLElement).getBoundingClientRect().top; return t <= 40 && t > -h * (far as number); }));
+      const inView = (e: HTMLElement) => { const b = e.getBoundingClientRect(); return Math.min(b.bottom, h) - Math.max(b.top, 0); };
+      const digits = boxes.reduce((x, y) => (inView(y) > inView(x) ? y : x)), box = digits.getBoundingClientRect(), seen = box.bottom > -40 && box.top < h + 40;
+      if (digits !== current) { current = digits; shown = ''; form = 0; }
       if (seen) {
-        const text = digits.dataset.rank ?? '112';
+        const text = digits.dataset.text ?? '112';
         if (text !== shown) { const to = shape(text); fill(fromBuffer, shown ? shape(shown) : to); fill(toBuffer, to); morph = shown && !still.matches ? 0 : 1; shown = text; }
         morph = Math.min(1, morph + dt * 0.75);
         form = still.matches ? 1 : form + (clamp((h - box.top) / (h * 0.62)) - form) * (1 - Math.exp(-dt * 5));
       } else form = 0;
       const light = root.classList.contains('light') ? 1 : 0, bg = light ? [248 / 255, 248 / 255, 246 / 255] : [8 / 255, 9 / 255, 11 / 255];
-      const empty = alpha < 0.004 && field < 0.004 && dust < 0.004 && !seen;
+      const empty = alpha < 0.004 && dust < 0.004 && !seen;
       if (empty && blank) return;
       blank = empty;
 
       const main = targets[0], px = dpr * Math.min(1.25, Math.max(0.85, h / 800));
       const set = (u: Record<string, WebGLUniformLocation>) => {
-        const all: Record<string, number> = { uT: clock, uScene: Math.min(4.999, scene), uAspect: w / h, uScan: sweep, uLight: light, uIntro: intro, uPhone: ease((1.15 - w / h) / 0.5), uShift: shift, uPx: px, uAlpha: alpha, uPull: pull, uField: field, uDust: dust, uMorph: morph, uForm: form };
+        const all: Record<string, number> = { uT: clock, uScene: Math.min(3.999, scene), uAspect: w / h, uLight: light, uIntro: intro, uPhone: ease((1.15 - w / h) / 0.5), uShift: shift, uPx: px, uAlpha: alpha, uPull: pull, uDust: dust, uMorph: morph, uForm: form };
         for (const k in all) if (u[k]) gl.uniform1f(u[k], all[k]);
         if (u.uCam) gl.uniform2f(u.uCam, cam[0], cam[1]);
         if (u.uMouse) gl.uniform2f(u.uMouse, spot[0], spot[1]);
@@ -350,9 +341,9 @@
       gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       if (alpha > 0.004) { gl.useProgram(threads.p); set(threads.at); gl.bindVertexArray(ribbon); gl.drawElements(gl.TRIANGLES, index.length, gl.UNSIGNED_SHORT, 0); }
-      if (field > 0.004 || dust > 0.004 || seen) {
+      if (dust > 0.004 || seen) {
         gl.useProgram(points.p); set(points.at); gl.bindVertexArray(cloud);
-        if (field > 0.004 || dust > 0.004) { gl.uniform1f(points.at.uDigits, 0); gl.drawArrays(gl.POINTS, 0, COUNT); }
+        if (dust > 0.004) { gl.uniform1f(points.at.uDigits, 0); gl.drawArrays(gl.POINTS, 0, COUNT); }
         if (seen) {
           gl.uniform1f(points.at.uDigits, small ? 0.8 : 1);
           gl.uniform4f(points.at.uBox, ((box.left + box.width / 2) / w) * 2 - 1, 1 - ((box.top + box.height / 2) / h) * 2, box.width / w, box.height / h);

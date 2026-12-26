@@ -104,16 +104,12 @@ const education = [
     </div>
   </div>
 
-  <div class="speed">
-    <div class="stage">
-      <div class="wrap">
-        <p class="huge"><span class="full">60 s <span class="soft">to</span> 3 s</span><span class="tick" aria-hidden="true"><b class="count">60</b> s</span></p>
-        <div class="under">
-          <p class="role">I cut a search of 6M+ records from 60 seconds to 3, by optimising Elasticsearch.</p>
-          <p class="note soft" aria-hidden="true">The light crosses in the time shown.</p>
-        </div>
-      </div>
+  <div class="wrap speed">
+    <div class="rise">
+      <h3>A 60 second search now takes 3</h3>
+      <p class="soft">I optimised Elasticsearch, so searching 6M+ records went from 60 seconds to 3 seconds.</p>
     </div>
+    <div class="digits" id="speed-dots" data-text="3 s" aria-hidden="true"></div>
   </div>
 
   <section class="wrap after" aria-label="More results at Atlas Primary">
@@ -130,7 +126,7 @@ const education = [
       <p class="soft">In competitive programming contests. <a href="https://codolio.com/profile/chaitanya_vankhande">1,400+ problems solved</a> and 70 contests entered across CodeChef, LeetCode and other platforms.</p>
     </div>
     <div class="board">
-      <div class="digits" data-rank="112" aria-hidden="true"></div>
+      <div class="digits" id="rank-dots" data-text="112" aria-hidden="true"></div>
       <ul class="ranks rise">
         {ranks.map(([rank, contest, division, code], i) => (
           <li><a href={chef(code)} data-rank={rank} class={i ? undefined : 'on'}><span class="mid">{rank}</span><span class="soft">Global rank, CodeChef Starters {contest}, Division {division}</span></a></li>
@@ -200,11 +196,11 @@ const education = [
 
 <script>
   // The large number follows the list: it moves on by itself, and pointing at a rank picks it.
-  const digits = document.querySelector<HTMLElement>('.digits')!, rows = [...document.querySelectorAll<HTMLAnchorElement>('.ranks a')];
+  const digits = document.querySelector<HTMLElement>('#rank-dots')!, rows = [...document.querySelectorAll<HTMLAnchorElement>('.ranks a')];
   let at = 0, held = false, timer = 0, seen = false;
   const pick = (i: number) => {
     at = i; rows.forEach((a, n) => a.classList.toggle('on', n === i));
-    digits.dataset.rank = rows[i].dataset.rank; document.dispatchEvent(new Event('rankchange'));
+    digits.dataset.text = rows[i].dataset.rank; document.dispatchEvent(new Event('rankchange'));
   };
   rows.forEach((a, i) => {
     a.addEventListener('pointerenter', () => { held = true; pick(i); });
@@ -278,25 +274,19 @@ const education = [
   .steps p { max-width: 27rem; margin-top: 0.35rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
   @media (min-width: 62rem) { .top { grid-template-columns: 1fr auto; align-items: end; } .steps { grid-template-columns: repeat(3, 1fr); } }
   .lanes { display: none; }
-  .tick, .note { display: none; }
-  .huge { font-size: clamp(4.2rem, 17vw, 16rem); font-weight: 500; line-height: 0.86; letter-spacing: -0.065em; margin-left: -0.05em; }
-  .huge b { font-weight: inherit; }
-  .speed .role { max-width: 34rem; }
   :global(.live) .stage { position: relative; display: flex; align-items: flex-end; min-height: 100vh; min-height: 100svh; padding-bottom: clamp(2rem, 7vh, 4.5rem); }
   :global(.live) .lanes { display: block; opacity: 0; }
   .lanes li { position: absolute; left: max(var(--gutter), calc((100% - 100rem) / 2)); padding: 0.35rem 0.9rem; border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); font-weight: 500; transform: translateY(-50%); }
   .lanes li:nth-child(1) { top: 17svh; color: var(--one); }
   .lanes li:nth-child(2) { top: 32svh; color: var(--two); }
   .lanes li:nth-child(3) { top: 47svh; color: var(--three); }
-  .speed { padding-top: clamp(3rem, 7vw, 6rem); }
-  :global(.live) .speed { padding-top: 0; }
+  /* Words on one side, dots on the other, so nothing moves behind the text. */
+  .speed { display: grid; gap: 1.5rem 4rem; align-items: center; padding-block: clamp(4.5rem, 9vw, 8rem) clamp(1rem, 4vw, 3rem); }
+  .speed h3 { font-size: clamp(2.4rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -0.045em; }
+  .speed p { max-width: 27rem; margin-top: 1.2rem; font-size: clamp(1.05rem, 1.35vw, 1.2rem); }
+  @media (min-width: 62rem) { .speed { grid-template-columns: 1fr 1.25fr; } }
   @media (max-width: 61.99rem) { :global(.live) .tale .stage { padding-top: 57vh; padding-top: 57svh; } }
   @media (max-width: 43.7rem) { :global(.live) .tale .stage { padding-top: 47vh; padding-top: 47svh; } .lanes li:nth-child(1) { top: 13svh; } .lanes li:nth-child(2) { top: 24svh; } .lanes li:nth-child(3) { top: 35svh; } }
-  :global(.live) .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :global(.live) .tick { display: inline; }
-  :global(.live) .huge { font-size: clamp(8rem, 33vw, 31rem); }
-  :global(.live) .note { display: block; }
-  .tick { word-spacing: -0.1em; }
 
   .after { padding-top: clamp(3rem, 7vw, 6rem); }
   .results { display: grid; gap: 0 3rem; }
