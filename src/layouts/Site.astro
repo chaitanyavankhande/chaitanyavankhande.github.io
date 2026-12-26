@@ -1,0 +1,126 @@
+---
+// The main look: a top bar that stays put, one background, thin rules, one accent colour for numbers. Light and dark.
+import Head from '../components/Head.astro';
+interface Props { title: string; description: string; root: string; home?: boolean }
+const { title, description, root, home = false } = Astro.props;
+const base = home ? '' : `${root}index.html`;
+const nav = [['Experience', 'experience'], ['Global ranks', 'ranks'], ['Skills', 'skills'], ['Projects', 'projects'], ['Education', 'education'], ['Contact', 'contact']];
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <Head title={title} description={description} root={root} />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.style.colorScheme = t; } catch {}</script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <div class="wrap">
+        <a class="name" href={home ? '#top' : base}>Chaitanya Vankhande</a>
+        <nav aria-label="Sections">{nav.map(([text, id]) => <a href={`${base}#${id}`}>{text}</a>)}</nav>
+        <div class="tools">
+          <a class="btn" href={`${root}Chaitanya_Vankhande_Resume.pdf`}>Resume</a>
+          <button type="button" id="theme" class="btn" aria-label="Switch between light and dark" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="8.2" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <p>© 2026 Chaitanya Vankhande</p>
+        <p class="links"><a href={`${root}interactive.html`}>Interactive version</a><a href="#top">Back to top</a></p>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('#theme')!;
+      const isDark = () => (root.style.colorScheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+      if (CSS.supports('color', 'light-dark(red, red)')) {
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          const next = isDark() ? 'light' : 'dark';
+          root.style.colorScheme = next;
+          try { localStorage.setItem('theme', next); } catch {}
+        });
+      }
+      // Mark the section being read in the top bar.
+      const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.bar nav a')].map((a) => [a.hash.slice(1), a]));
+      const seen = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) {
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          links.get(e.target.id)?.setAttribute('aria-current', 'true');
+        }
+      }, { rootMargin: '-20% 0px -70% 0px' });
+      document.querySelectorAll('main section').forEach((s) => seen.observe(s));
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light;
+    --bg: #fcfdff; --ink: #0c1a36; --soft: #56657f; --line: #e0e7f2; --accent: #1b4fd1;
+    --one: #0c1a36; --two: #6f9df0; --three: #ff7452; --solid: #0c1a36; --on-solid: #ffffff;
+  }
+  @supports (color: light-dark(red, red)) {
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#fcfdff, #0a1222);
+      --ink: light-dark(#0c1a36, #e9effb);
+      --soft: light-dark(#56657f, #98a7c2);
+      --line: light-dark(#e0e7f2, #1e2b45);
+      --accent: light-dark(#1b4fd1, #8db6ff);
+      --one: light-dark(#0c1a36, #e9effb);
+      --two: light-dark(#6f9df0, #5b8ef0);
+      --solid: light-dark(#0c1a36, #e9effb);
+      --on-solid: light-dark(#ffffff, #0a1222);
+    }
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 Archivo, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, dd, li { text-wrap: pretty; }
+  h2 { font-size: clamp(1.6rem, 2.6vw, 1.95rem); font-weight: 680; line-height: 1.2; letter-spacing: -0.026em; }
+  h3 { font-size: 1.1rem; font-weight: 650; line-height: 1.45; letter-spacing: -0.008em; }
+  b, strong { font-weight: 640; }
+  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: color 0.15s, background-color 0.15s, text-decoration-color 0.15s, border-color 0.15s; }
+  a:hover { color: var(--accent); text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: #ff745255; }
+  .soft { color: var(--soft); }
+  .wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 3; padding: 0.6rem 1rem; background: var(--solid); color: var(--on-solid); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .btn:hover { border-color: var(--soft); color: var(--ink); }
+  .solid { border-color: var(--solid); background: var(--solid); color: var(--on-solid); }
+  .solid:hover { background: var(--three); border-color: var(--three); color: #0c1a36; }
+
+  .bar { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3.6rem; }
+  .bar a { text-decoration: none; }
+  .bar .name { font-weight: 650; }
+  .bar nav { display: flex; gap: 1.6rem; font-size: 0.95rem; }
+  .bar nav a { padding-block: 0.5rem; color: var(--soft); }
+  .bar nav a:hover, .bar nav a[aria-current] { color: var(--ink); }
+  .bar nav a[aria-current] { box-shadow: inset 0 -2px var(--three); }
+  .tools { display: flex; gap: 0.5rem; }
+  .tools .btn { min-height: 38px; padding: 0 0.95rem; font-size: 0.95rem; }
+  .tools #theme { width: 38px; padding: 0; }
+  #theme svg { width: 18px; height: 18px; fill: currentColor; }
+  #theme circle { fill: none; stroke: currentColor; stroke-width: 1.6; }
+  #theme[hidden] { display: none; }
+  @media (max-width: 61.99rem) { .bar nav { display: none; } }
+
+  footer { margin-top: clamp(3.5rem, 7vw, 6rem); border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.6rem 2.2rem; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  @media print { .bar { position: static; } .tools, .bar nav { display: none; } }
+</style>

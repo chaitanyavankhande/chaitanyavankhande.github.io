@@ -1,32 +1,40 @@
 ---
-import Quiet from './Quiet.astro';
+import Site from './Site.astro';
 interface Props { title: string; summary: string; facts: [string, string][] }
 const { title, summary, facts } = Astro.props;
 ---
-<Quiet root="../" title={`${title} | Chaitanya Vankhande`} description={summary}>
-  <Fragment slot="side">
-    <p class="back"><a href="../index.html#experience">Chaitanya Vankhande</a></p>
-    <h1 class="heading">{title}</h1>
-    <dl class="about">{facts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
-  </Fragment>
-  <p class="summary">{summary}</p>
-  <div class="art"><slot name="art" /></div>
-  <article><slot /></article>
-  <p class="end"><a href="../index.html#experience">Back to all my work</a></p>
-</Quiet>
+<Site root="../" title={`${title} | Chaitanya Vankhande`} description={summary}>
+  <div class="wrap page" id="top">
+    <header>
+      <h1>{title}</h1>
+      <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
+    </header>
+    <div>
+      <p class="summary">{summary}</p>
+      <div class="art"><slot name="art" /></div>
+      <article><slot /></article>
+      <p class="end"><a href="../index.html#projects">Back to all my work</a></p>
+    </div>
+  </div>
+</Site>
 <style is:global>
-  .back { color: var(--soft); }
-  .heading { margin-top: 1.25rem; font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 680; line-height: 1.12; letter-spacing: -0.028em; }
-  .about { margin-top: 1.6rem; font-size: 0.95rem; line-height: 1.5; }
-  .about div + div { margin-top: 0.8rem; }
-  .about dd { color: var(--soft); }
+  .page { display: grid; gap: 2.5rem; padding-top: clamp(2rem, 5vw, 4rem); }
+  .page h1 { font-size: clamp(1.8rem, 3vw, 2.2rem); font-weight: 680; line-height: 1.12; letter-spacing: -0.028em; }
+  .page dl { margin-top: 1.6rem; font-size: 0.95rem; line-height: 1.5; }
+  .page dl div + div { margin-top: 0.8rem; }
+  .page dt { font-weight: 640; }
+  .page dd { color: var(--soft); }
   .summary { font-size: 1.2rem; line-height: 1.55; }
   .art { margin-block: 2.5rem 3rem; }
-  article h2 { margin-top: 2.5rem; font-size: 1.15rem; letter-spacing: -0.01em; }
+  article h2 { margin-top: 2.5rem; font-size: 1.25rem; letter-spacing: -0.012em; }
   article h2:first-child { margin-top: 0; }
   article > p, article > ul { margin-top: 0.6rem; color: var(--soft); }
   article strong { color: var(--ink); }
   article > ul { padding-left: 1.1rem; list-style: disc; }
   article li + li { margin-top: 0.4rem; }
   .end { margin-top: 3rem; }
+  @media (min-width: 62rem) {
+    .page { grid-template-columns: 20rem minmax(0, 42.5rem); justify-content: space-between; }
+    .page > header { position: sticky; top: 7rem; align-self: start; }
+  }
 </style>

@@ -1,0 +1,18 @@
+---
+// A tool name with its logo (simple-icons, CC0). Names without a logo get a small dot.
+import * as icons from 'simple-icons';
+const { name } = Astro.props as { name: string };
+const slugs: Record<string, string> = {
+  Java: 'siOpenjdk', Python: 'siPython', C: 'siC', 'C++': 'siCplusplus', JavaScript: 'siJavascript', 
+  'Spring Boot': 'siSpringboot', 'Spring Data JPA': 'siSpring', Hibernate: 'siHibernate',
+  Elasticsearch: 'siElasticsearch', Redis: 'siRedis', Liquibase: 'siLiquibase', Kafka: 'siApachekafka',
+  Docker: 'siDocker', Linux: 'siLinux', Git: 'siGit', Jira: 'siJira', JUnit: 'siJunit5', 'Claude Code': 'siClaude',
+};
+const path = (icons as unknown as Record<string, { path: string } | undefined>)[slugs[name] ?? '']?.path;
+---
+<li>{path ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg> : <i />}{name}<slot /></li>
+<style>
+  li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  svg { width: 1.05rem; height: 1.05rem; flex: none; fill: var(--soft); }
+  i { width: 5px; height: 5px; margin-inline: 0.36rem; border-radius: 50%; background: var(--soft); flex: none; }
+</style>

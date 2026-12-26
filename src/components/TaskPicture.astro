@@ -1,4 +1,6 @@
 ---
+interface Props { /** The narrower drawing used beside the name on the home page. */ compact?: boolean }
+const { compact = false } = Astro.props;
 // The real shape of the task system: 50 kinds of task from three teams, one API,
 // shared fields in table columns and the rest in one JSON column. One line per kind of task.
 const teams = ['Project', 'Operations', 'Finance'];
@@ -6,31 +8,32 @@ const colours = ['var(--one)', 'var(--two)', 'var(--three)'];
 const n = 50;
 const team = (i: number) => Math.min(2, Math.floor((i * 3) / n));
 const shape = (x0: number, x1: number, top: number, step: number) => {
-  const mid = top + ((n - 1) * step) / 2, bend = (x1 - x0) * 0.52;
+  const mid = Math.round(top + ((n - 1) * step) / 2), bend = (x1 - x0) * 0.52;
   return {
     mid,
     groups: teams.map((name, t) => {
       const own = Array.from({ length: n }, (_, i) => i).filter((i) => team(i) === t);
       return {
         name, colour: colours[t],
-        y: top + ((own[0] + own[own.length - 1]) / 2) * step,
+        y: Math.round(top + ((own[0] + own[own.length - 1]) / 2) * step),
         d: own.map((i) => { const y = top + i * step; return `M${x0} ${y.toFixed(1)}C${x0 + bend} ${y.toFixed(1)} ${x1 - bend} ${mid} ${x1} ${mid}`; }).join(''),
       };
     }),
   };
 };
-const wide = shape(92, 404, 6, 4.5), small = shape(86, 250, 6, 4.4);
+const wide = compact ? shape(88, 322, 6, 5.1) : shape(92, 404, 6, 4.5), small = shape(86, 250, 6, 4.4);
+const m = wide.mid, box = compact ? 318 : 400, out = box + 82, text = compact ? 434 : 546, bend = compact ? 414 : 512;
 const label = 'Diagram: 50 kinds of task from the project, operations and finance teams go into one API, which saves shared fields in table columns and the rest in one JSON column.';
 ---
 <figure>
-  <svg class="wide" viewBox="0 0 680 233" role="img" aria-label={label}>
+  <svg class="wide" viewBox={compact ? '0 0 540 262' : '0 0 680 233'} role="img" aria-label={label}>
     {wide.groups.map((g) => (
-      <g class="team"><rect x="0" y={g.y - 37} width="400" height="74" fill="transparent" /><path d={g.d} stroke={g.colour} /><text x="0" y={g.y + 5}>{g.name}</text></g>
+      <g class="team"><rect x="0" y={g.y - 38} width={box} height="76" fill="transparent" /><path d={g.d} stroke={g.colour} /><text x="0" y={g.y + 5}>{g.name}</text></g>
     ))}
-    <path class="out" d={`M480 ${wide.mid}H512V${wide.mid - 48}H540M512 ${wide.mid}V${wide.mid + 48}H540`} />
-    <rect class="box" x="400" y={wide.mid - 25} width="82" height="50" rx="6" /><text class="api" x="441" y={wide.mid + 6}>One API</text>
-    <text x="546" y={wide.mid - 50}>Shared fields</text><text class="dim" x="546" y={wide.mid - 31}>in table columns</text>
-    <text x="546" y={wide.mid + 46}>Everything else</text><text class="dim" x="546" y={wide.mid + 65}>in one JSON column</text>
+    <path class="out" d={`M${out} ${m}H${bend}V${m - 48}H${text - 6}M${bend} ${m}V${m + 48}H${text - 6}`} />
+    <rect class="box" x={box} y={m - 25} width="82" height="50" rx="6" /><text class="api" x={box + 41} y={m + 6}>One API</text>
+    <text x={text} y={m - 50}>Shared fields</text><text class="dim" x={text} y={m - 31}>in table columns</text>
+    <text x={text} y={m + 46}>{compact ? 'The rest' : 'Everything else'}</text><text class="dim" x={text} y={m + 65}>{compact ? 'as one JSON' : 'in one JSON column'}</text>
   </svg>
   <svg class="small" viewBox="0 0 350 228" aria-hidden="true">
     {small.groups.map((g) => <g class="team"><path d={g.d} stroke={g.colour} /><text x="0" y={g.y + 5}>{g.name}</text></g>)}
@@ -48,6 +51,7 @@ const label = 'Diagram: 50 kinds of task from the project, operations and financ
   .out { stroke: var(--soft); stroke-width: 1.25; }
   .team { transition: opacity 0.2s; }
   svg:has(.team:hover) .team:not(:hover) { opacity: 0.12; }
+  figcaption :global(a) { white-space: nowrap; }
   figcaption { margin-top: 1.1rem; font-size: 0.95rem; line-height: 1.55; color: var(--soft); }
   @media (min-width: 40rem) { .small { display: none; } }
   @media (max-width: 39.99rem) { .wide { display: none; } }
