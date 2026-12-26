@@ -12,7 +12,7 @@ const nav = [['Experience', 'experience'], ['Ranks', 'ranks'], ['Skills', 'skill
   <head>
     <Head title={title} description={description} root={root} />
     <meta name="color-scheme" content="dark light" />
-    <script is:inline>document.documentElement.classList.add('js'); if (innerHeight > 480 && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('live'); try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch {}</script>
+    <script is:inline>document.documentElement.classList.add('js'); if (innerHeight > 480 && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('live'); try { if (sessionStorage.getItem('opened')) document.documentElement.classList.add('again'); if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch {}</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@ const nav = [['Experience', 'experience'], ['Ranks', 'ranks'], ['Skills', 'skill
     <footer>
       <div class="wrap">
         <p>© 2026 Chaitanya Vankhande</p>
-        <p class="links"><a href={`${root}interactive.html`}>Interactive version</a><a href="#top">Back to top</a></p>
+        <p class="links"><a href="#top">Back to top</a></p>
       </div>
     </footer>
     <script>

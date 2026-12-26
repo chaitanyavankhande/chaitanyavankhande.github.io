@@ -220,11 +220,19 @@ const education = [
   h1 span + span { margin-left: -0.06em; }
   h1 i { display: inline-block; font-style: normal; }
   @media (prefers-reduced-motion: no-preference) {
-    h1 i { animation: up 1.25s 0.15s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
-    h1 span + span i { animation-delay: 0.27s; }
-    .hero .under, .caption { animation: show 1.2s 0.85s ease-out backwards; }
+    h1 span { --wait: 0.1s; mask: linear-gradient(100deg, #000 45%, transparent 63%) 0 0 / 260% 100% no-repeat; animation: lit 2s var(--wait) cubic-bezier(0.25, 0.6, 0.2, 1) backwards; }
+    h1 i { animation: settle 2s var(--wait) cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .hero .under, .caption { animation: show 1.4s 0.7s ease-out backwards; }
+    /* With the light scene running, the words arrive as the beam opens. */
+    :global(.live) h1 span { --wait: 0.75s; }
+    :global(.live) h1 span + span { --wait: 1s; }
+    :global(.live) .hero .under { animation-delay: 1.6s; }
+    :global(.live) .caption { animation-delay: 3s; }
+    :global(.live.again) h1 span, :global(.live.again) h1 span + span { --wait: 0.15s; }
+    :global(.live.again) .hero .under, :global(.live.again) .caption { animation-delay: 0.6s; }
   }
-  @keyframes up { from { transform: translateY(112%); } }
+  @keyframes lit { from { mask-position: 100% 0; } }
+  @keyframes settle { from { transform: translateY(0.16em); filter: blur(10px); } }
   @keyframes show { from { opacity: 0; } }
   .caption { position: absolute; top: calc(34.5% + 1.1rem); right: max(var(--gutter), calc((100% - 100rem) / 2)); font-size: 0.95rem; color: var(--soft); text-decoration: none; }
   .under { display: grid; gap: 1.4rem 3rem; margin-top: clamp(0.9rem, 2.4vh, 1.7rem); }

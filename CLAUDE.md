@@ -10,9 +10,10 @@
 - Say "team services" beside "millions of requests a day". Name the divisions beside any contest rank.
 - `index.astro` is the default. A recruiter should get the whole picture from it in under a minute, so nothing new goes on it unless something else comes off. Keep it under about 620 words.
 - The look must feel premium: near-black, Instrument Sans, very large calm headings that use the full width, hairlines instead of boxes, one warm accent (`--accent`) used sparingly. The scene tells the true story: 50 threads for 50 kinds of task, tangled in email, sorted into three teams, joined into one system. Do not make it look like any one reference site.
-- `v1-premium` (commit 6581734) is the earlier version to go back to.
+- The opening is a short film: a spark, a beam, then the threads unfold into silk while the name lights up. The name must be readable within about two seconds, scrolling hurries it along, and a return visit in the same session gets a shorter one. It must be slow and calm, never busy.
+- Versions to go back to: `v1-premium` (commit 6581734) and `v2-elite` (commit 8f5540f).
 - Tool logos come from `simple-icons`. A tool without a clear logo gets a dot.
 - No line about who built the site.
 - Dark is the default and light is one click away. Both must look finished. Colours come from the variables in `Site.astro`.
 - The availability line names 12 February 2027. Update it on the home page and in the resume after that date.
-- A fact that changes must change in every place it appears: the home page, `interactive.astro`, the project pages and `public/Chaitanya_Vankhande_Resume.pdf`.
+- A fact that changes must change in every place it appears: the home page, the project pages and `public/Chaitanya_Vankhande_Resume.pdf`.
