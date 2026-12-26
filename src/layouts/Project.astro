@@ -18,15 +18,15 @@ const { title, summary, facts } = Astro.props;
   </div>
 </Site>
 <style is:global>
-  .page { display: grid; gap: 2.5rem; padding-top: clamp(2rem, 5vw, 4rem); }
-  .page h1 { font-size: clamp(1.8rem, 3vw, 2.2rem); font-weight: 680; line-height: 1.12; letter-spacing: -0.028em; }
+  .page { display: grid; gap: 2.5rem; padding-top: clamp(6.5rem, 11vw, 9rem); }
+  .page h1 { font-size: clamp(2.1rem, 3.6vw, 2.9rem); line-height: 1.06; letter-spacing: -0.042em; }
   .page dl { margin-top: 1.6rem; font-size: 0.95rem; line-height: 1.5; }
   .page dl div + div { margin-top: 0.8rem; }
-  .page dt { font-weight: 640; }
+  .page dt { font-weight: 500; }
   .page dd { color: var(--soft); }
-  .summary { font-size: 1.2rem; line-height: 1.55; }
+  .summary { font-size: 1.35rem; line-height: 1.45; letter-spacing: -0.015em; }
   .art { margin-block: 2.5rem 3rem; }
-  article h2 { margin-top: 2.5rem; font-size: 1.25rem; letter-spacing: -0.012em; }
+  article h2 { margin-top: 2.75rem; font-size: 1.45rem; line-height: 1.25; letter-spacing: -0.025em; }
   article h2:first-child { margin-top: 0; }
   article > p, article > ul { margin-top: 0.6rem; color: var(--soft); }
   article strong { color: var(--ink); }

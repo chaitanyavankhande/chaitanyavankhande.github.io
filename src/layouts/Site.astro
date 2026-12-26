@@ -1,29 +1,28 @@
 ---
-// The main look: a top bar that stays put, one background, thin rules, one accent colour for numbers. Light and dark.
+// The main look: near-black, one light source, one warm accent. Dark by default, with a light version.
 import Head from '../components/Head.astro';
+import Icon from '../components/Icon.astro';
 interface Props { title: string; description: string; root: string; home?: boolean }
 const { title, description, root, home = false } = Astro.props;
 const base = home ? '' : `${root}index.html`;
-const nav = [['Experience', 'experience'], ['Global ranks', 'ranks'], ['Skills', 'skills'], ['Projects', 'projects'], ['Education', 'education'], ['Contact', 'contact']];
+const nav = [['Experience', 'experience'], ['Ranks', 'ranks'], ['Skills', 'skills'], ['Projects', 'projects'], ['Education', 'education'], ['Contact', 'contact']];
 ---
 <!doctype html>
 <html lang="en-AU">
   <head>
     <Head title={title} description={description} root={root} />
-    <meta name="color-scheme" content="light dark" />
-    <script is:inline>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.style.colorScheme = t; } catch {}</script>
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline>document.documentElement.classList.add('js'); try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.add('light'); } catch {}</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="bar">
       <div class="wrap">
-        <a class="name" href={home ? '#top' : base}>Chaitanya Vankhande</a>
+        <a class:list={['name', { home }]} href={home ? '#top' : base}>Chaitanya Vankhande</a>
         <nav aria-label="Sections">{nav.map(([text, id]) => <a href={`${base}#${id}`}>{text}</a>)}</nav>
         <div class="tools">
-          <a class="btn" href={`${root}Chaitanya_Vankhande_Resume.pdf`}>Resume</a>
-          <button type="button" id="theme" class="btn" aria-label="Switch between light and dark" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18z" /><circle cx="12" cy="12" r="8.2" /></svg>
-          </button>
+          <a class="btn small" href={`${root}Chaitanya_Vankhande_Resume.pdf`}><Icon name="file" />Resume</a>
+          <button type="button" id="theme" class="btn small" aria-label="Switch between light and dark"><Icon name="theme" /></button>
         </div>
       </div>
     </header>
@@ -36,17 +35,11 @@ const nav = [['Experience', 'experience'], ['Global ranks', 'ranks'], ['Skills',
     </footer>
     <script>
       const root = document.documentElement;
-      const button = document.querySelector<HTMLButtonElement>('#theme')!;
-      const isDark = () => (root.style.colorScheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
-      if (CSS.supports('color', 'light-dark(red, red)')) {
-        button.hidden = false;
-        button.addEventListener('click', () => {
-          const next = isDark() ? 'light' : 'dark';
-          root.style.colorScheme = next;
-          try { localStorage.setItem('theme', next); } catch {}
-        });
-      }
-      // Mark the section being read in the top bar.
+      document.querySelector('#theme')!.addEventListener('click', () => {
+        const light = root.classList.toggle('light');
+        try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch {}
+        document.dispatchEvent(new Event('themechange'));
+      });
       const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.bar nav a')].map((a) => [a.hash.slice(1), a]));
       const seen = new IntersectionObserver((entries) => {
         for (const e of entries) if (e.isIntersecting) {
@@ -55,72 +48,87 @@ const nav = [['Experience', 'experience'], ['Global ranks', 'ranks'], ['Skills',
         }
       }, { rootMargin: '-20% 0px -70% 0px' });
       document.querySelectorAll('main section').forEach((s) => seen.observe(s));
+      // Each block settles into place once, the first time it is seen.
+      const rise = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.rise').forEach((el) => rise.observe(el));
+      const bar = document.querySelector('.bar')!;
+      const onScroll = () => bar.classList.toggle('stuck', scrollY > 24);
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+      // A soft light follows the pointer across a panel.
+      document.querySelectorAll<HTMLElement>('.panel').forEach((p) => p.addEventListener('pointermove', (e) => {
+        const r = p.getBoundingClientRect();
+        p.style.setProperty('--x', `${e.clientX - r.left}px`); p.style.setProperty('--y', `${e.clientY - r.top}px`);
+      }));
     </script>
   </body>
 </html>
 
 <style is:global>
   :root {
-    color-scheme: light;
-    --bg: #fcfdff; --ink: #0c1a36; --soft: #56657f; --line: #e0e7f2; --accent: #1b4fd1;
-    --one: #0c1a36; --two: #6f9df0; --three: #ff7452; --solid: #0c1a36; --on-solid: #ffffff;
+    color-scheme: dark;
+    --bg: #08090b; --panel: #0e0f12; --ink: #f3f3f1; --soft: #9b9da4; --line: #212328; --accent: #ffb066; --glow: 255, 176, 102;
+    --one: #a5bcff; --two: #fff0dc; --three: #ff9e4a; --solid: #f3f3f1; --on-solid: #0a0b0d;
   }
-  @supports (color: light-dark(red, red)) {
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#fcfdff, #0a1222);
-      --ink: light-dark(#0c1a36, #e9effb);
-      --soft: light-dark(#56657f, #98a7c2);
-      --line: light-dark(#e0e7f2, #1e2b45);
-      --accent: light-dark(#1b4fd1, #8db6ff);
-      --one: light-dark(#0c1a36, #e9effb);
-      --two: light-dark(#6f9df0, #5b8ef0);
-      --solid: light-dark(#0c1a36, #e9effb);
-      --on-solid: light-dark(#ffffff, #0a1222);
-    }
+  :root.light {
+    color-scheme: light;
+    --bg: #f8f8f6; --panel: #ffffff; --ink: #131416; --soft: #5d6067; --line: #e2e2de; --accent: #a85408; --glow: 206, 104, 20;
+    --one: #3a56be; --two: #3c3632; --three: #ce6814; --solid: #131416; --on-solid: #ffffff;
   }
   * { box-sizing: border-box; min-width: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 3.5rem; -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 Archivo, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; scroll-padding-top: 2.5rem; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
   ul { padding: 0; list-style: none; }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { font-weight: 500; text-wrap: balance; }
   p, dd, li { text-wrap: pretty; }
-  h2 { font-size: clamp(1.6rem, 2.6vw, 1.95rem); font-weight: 680; line-height: 1.2; letter-spacing: -0.026em; }
-  h3 { font-size: 1.1rem; font-weight: 650; line-height: 1.45; letter-spacing: -0.008em; }
-  b, strong { font-weight: 640; }
-  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: color 0.15s, background-color 0.15s, text-decoration-color 0.15s, border-color 0.15s; }
+  h2 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1.06; letter-spacing: -0.034em; word-spacing: 0.03em; }
+  h3 { font-size: 1.2rem; line-height: 1.4; letter-spacing: -0.015em; }
+  b, strong { font-weight: 600; }
+  a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 32%, transparent); text-decoration-thickness: 1px; text-underline-offset: 0.24em; transition: color 0.2s, text-decoration-color 0.2s; }
   a:hover { color: var(--accent); text-decoration-color: currentColor; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  ::selection { background: #ff745255; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: rgba(var(--glow), 0.3); }
   .soft { color: var(--soft); }
-  .wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+  .wrap { width: min(100% - 2.75rem, 74rem); margin-inline: auto; }
   .skip { position: absolute; left: -999px; }
-  .skip:focus { left: 1rem; top: 1rem; z-index: 3; padding: 0.6rem 1rem; background: var(--solid); color: var(--on-solid); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-  .btn:hover { border-color: var(--soft); color: var(--ink); }
-  .solid { border-color: var(--solid); background: var(--solid); color: var(--on-solid); }
-  .solid:hover { background: var(--three); border-color: var(--three); color: #0c1a36; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 5; padding: 0.6rem 1rem; background: var(--solid); color: var(--on-solid); }
 
-  .bar { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); }
-  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3.6rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 48px; padding: 0 1.35rem; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); font: 500 1rem/1 "Instrument Sans", Arial, sans-serif; text-decoration: none; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+  .btn:hover { border-color: color-mix(in srgb, var(--ink) 38%, transparent); background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+  .solid { border-color: transparent; background: var(--solid); color: var(--on-solid); }
+  .solid:hover { background: var(--accent); color: var(--bg); }
+  .small { min-height: 38px; padding: 0 1rem; font-size: 0.92rem; }
+
+  .bar { position: fixed; inset: 0 0 auto; z-index: 4; border-bottom: 1px solid transparent; transition: background-color 0.3s, border-color 0.3s; }
+  .bar.stuck { border-color: var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(16px) saturate(1.3); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.1rem; }
   .bar a { text-decoration: none; }
-  .bar .name { font-weight: 650; }
-  .bar nav { display: flex; gap: 1.6rem; font-size: 0.95rem; }
-  .bar nav a { padding-block: 0.5rem; color: var(--soft); }
+  .bar .name { font-weight: 550; letter-spacing: -0.012em; }
+  /* The home page already shows the name in full, so the bar waits until you scroll. */
+  .js .bar:not(.stuck) .home:not(:focus-visible) { opacity: 0; }
+  .bar .name { white-space: nowrap; transition: opacity 0.3s, color 0.2s; }
+  .bar nav { display: flex; gap: 1.9rem; font-size: 0.95rem; }
+  .bar nav a { padding-block: 0.6rem; color: var(--soft); }
   .bar nav a:hover, .bar nav a[aria-current] { color: var(--ink); }
-  .bar nav a[aria-current] { box-shadow: inset 0 -2px var(--three); }
-  .tools { display: flex; gap: 0.5rem; }
-  .tools .btn { min-height: 38px; padding: 0 0.95rem; font-size: 0.95rem; }
-  .tools #theme { width: 38px; padding: 0; }
-  #theme svg { width: 18px; height: 18px; fill: currentColor; }
-  #theme circle { fill: none; stroke: currentColor; stroke-width: 1.6; }
-  #theme[hidden] { display: none; }
+  .tools { display: flex; flex: none; gap: 0.5rem; margin-left: auto; }
+  #theme { width: 38px; padding: 0; }
   @media (max-width: 61.99rem) { .bar nav { display: none; } }
 
-  footer { margin-top: clamp(3.5rem, 7vw, 6rem); border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--soft); }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.6rem 2.2rem; }
-  footer .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+  .panel::before { content: ""; position: absolute; inset: 0; background: radial-gradient(26rem circle at var(--x, 50%) var(--y, 0%), rgba(var(--glow), 0.075), transparent 70%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  .panel:hover::before { opacity: 1; }
+  .panel > * { position: relative; }
+
+  footer { margin-top: clamp(4rem, 9vw, 8rem); border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.8rem 2.4rem; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.6rem; }
+
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .js .rise { opacity: 0; transform: translateY(18px); transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js .rise.in { opacity: 1; transform: none; }
+  }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-  @media print { .bar { position: static; } .tools, .bar nav { display: none; } }
+  @media print { .bar { display: none; } .js .rise { opacity: 1; transform: none; } }
 </style>

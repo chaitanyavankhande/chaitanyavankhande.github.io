@@ -1,6 +1,6 @@
 ---
-interface Props { title: string; description: string; /** "./" on top-level pages, "../" inside projects. */ root: string }
-const { title, description, root } = Astro.props;
+interface Props { title: string; description: string; /** "./" on top-level pages, "../" inside projects. */ root: string; /** Font file and family used by the page. */ face?: [string, string] }
+const { title, description, root, face = ['instrument-sans', 'Instrument Sans'] } = Astro.props;
 const url = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
 const card = new URL('/card.png', Astro.site);
 const person = {
@@ -11,7 +11,7 @@ const person = {
   url: Astro.site,
   sameAs: ['https://github.com/chaitanyavankhande', 'https://www.linkedin.com/in/chaitanyavankhande/'],
 };
-const font = `@font-face{font-family:Archivo;src:url(${root}fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}`;
+const font = `@font-face{font-family:${face[1]};src:url(${root}fonts/${face[0]}.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}`;
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -25,6 +25,6 @@ const font = `@font-face{font-family:Archivo;src:url(${root}fonts/archivo.woff2)
 <meta property="og:url" content={url} />
 <meta property="og:image" content={card} />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preload" href={`${root}fonts/archivo.woff2`} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={`${root}fonts/${face[0]}.woff2`} as="font" type="font/woff2" crossorigin />
 <style is:inline set:html={font}></style>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
