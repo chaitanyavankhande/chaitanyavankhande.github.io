@@ -4,8 +4,14 @@ interface Props {
   description: string;
   /** Path back to the site root from this page: "./" on the home page, "../" inside projects. */
   root: string;
+  /** "quick" is the default page, "interactive" the illustrated one, "project" a case study. */
+  kind?: 'quick' | 'interactive' | 'project';
 }
-const { title, description, root } = Astro.props;
+const { title, description, root, kind = 'project' } = Astro.props;
+const home = `${root}index.html`;
+const menu = kind === 'interactive'
+  ? [['Work', '#work'], ['AI', '#ai'], ['About', '#about'], ['Contact', '#contact']]
+  : [['Experience', '#experience'], ['Projects', '#projects'], ['Skills', '#skills'], ['Contact', '#contact']].map(([t, a]) => [t, kind === 'quick' ? a : home + a]);
 const url = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
 const card = new URL('/card.png', Astro.site);
 const person = {
@@ -41,13 +47,10 @@ const font = `@font-face{font-family:Archivo;src:url(${root}fonts/archivo.woff2)
     <a class="skip" href="#main">Skip to content</a>
     <header class="band top">
       <div class="wrap bar">
-        <a class="name" href={`${root}index.html`}>Chaitanya Vankhande</a>
-        <nav aria-label="Main">
-          <a href={`${root}index.html#work`}>Work</a>
-          <a href={`${root}index.html#ai`}>AI</a>
-          <a href={`${root}index.html#about`}>About</a>
-          <a href={`${root}index.html#contact`}>Contact</a>
-        </nav>
+        {kind !== 'quick' && <a class="name" href={home}>Chaitanya Vankhande</a>}
+        <nav aria-label="Main">{menu.map(([text, href]) => <a href={href}>{text}</a>)}</nav>
+        {kind === 'quick' && <a class="switch" href={`${root}interactive.html`}>Interactive version</a>}
+        {kind === 'interactive' && <a class="switch" href={home}>Quick version</a>}
       </div>
     </header>
     <main id="main"><slot /></main>
@@ -78,6 +81,7 @@ const font = `@font-face{font-family:Archivo;src:url(${root}fonts/archivo.woff2)
   html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--white); color: var(--ink); font: 400 1.0625rem/1.6 Archivo, "Helvetica Neue", Arial, sans-serif; }
   h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+  p, dd, li { text-wrap: pretty; }
   h1, h2, h3 { font-stretch: 112%; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
   h1 { font-size: clamp(2.15rem, 5.4vw, 3.9rem); font-weight: 700; font-stretch: 122%; }
   h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 700; font-stretch: 122%; }
@@ -93,6 +97,8 @@ const font = `@font-face{font-family:Archivo;src:url(${root}fonts/archivo.woff2)
   .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding-block: 0.9rem; }
   .bar a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   .bar a:hover { text-decoration: underline; }
+  .bar .switch { padding: 0 1rem; box-shadow: inset 0 0 0 1.5px var(--ice); border-radius: 4px; font-weight: 600; }
+  .bar .switch:hover { background: var(--navy-deep); text-decoration: none; }
   .name { font-weight: 640; font-stretch: 112%; }
   nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .foot { padding-block: 2rem 3rem; color: var(--soft); font-size: 0.95rem; }

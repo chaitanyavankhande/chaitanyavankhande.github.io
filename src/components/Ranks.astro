@@ -1,0 +1,29 @@
+---
+// Each rank links to CodeChef's own public ranking page for that contest.
+const ranks: [string, string, string, string][] = [
+  ['112', '107', 'Division 3', 'START107C'],
+  ['114', '59', 'Division 4', 'START59D'],
+  ['159', '66', 'Division 3', 'START66C'],
+  ['197', '105', 'Division 3', 'START105C'],
+];
+const proof = (code: string) => `https://www.codechef.com/rankings/${code}?itemsPerPage=100&order=asc&page=1&search=chaitanya_0511&sortBy=rank`;
+---
+<ul>
+  {ranks.map(([rank, contest, division, code]) => (
+    <li>
+      <a href={proof(code)}><b>{rank}</b><span>Global rank</span></a>
+      <p>CodeChef <span class="nb">Starters {contest}</span><br />{division}</p>
+    </li>
+  ))}
+</ul>
+<p class="more"><a href="https://codolio.com/profile/chaitanya_vankhande">1,400+ problems solved</a> and 70 contests entered across LeetCode, CodeChef and other platforms. Completed LeetCode's SQL 50 and Advanced SQL 50.</p>
+<style>
+  ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
+  a b { display: block; font-size: clamp(2.9rem, 6vw, 4.4rem); font-weight: 750; font-stretch: 122%; line-height: 1; letter-spacing: -0.04em; }
+  li a { display: inline-block; text-decoration: none; }
+  li a span { font-weight: 650; text-decoration: underline; text-underline-offset: 0.18em; }
+  li p { margin-top: 0.2rem; color: var(--soft); line-height: 1.45; }
+  .nb { white-space: nowrap; }
+  .more { max-width: 68ch; margin-top: 1.75rem; }
+  @media (min-width: 52rem) { ul { grid-template-columns: repeat(4, 1fr); } }
+</style>
