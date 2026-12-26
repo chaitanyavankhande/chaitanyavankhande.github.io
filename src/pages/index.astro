@@ -15,10 +15,11 @@ const now = [
   ['Studying', 'Master of IT (AI) at UNSW Sydney, until December 2028'],
 ];
 const results = [
-  ['10 to 12', 'hours saved every week for project teams, by collecting email attachments through the Gmail API'],
-  ['90%', 'faster respondent management module, with better queries and strategic caching'],
-  ['15%', 'faster across the whole system, by fixing a bottleneck more than 12 months old'],
-  ['20%', 'less server overhead, with indexing and pagination'],
+  ['60 s to 3 s', 'Search across 6M+ records, by optimising Elasticsearch.'],
+  ['10 to 12 hours', 'Saved every week for project teams, by collecting email attachments through the Gmail API.'],
+  ['90%', 'Faster respondent management module, with better queries and strategic caching.'],
+  ['15%', 'Faster across the whole system, by fixing a bottleneck more than 12 months old.'],
+  ['20%', 'Less server overhead, with indexing and pagination.'],
 ];
 const built = [
   ['Sales tracker', "Gave the business a clear view of its sales team's work."],
@@ -85,38 +86,33 @@ const education = [
       <p class="soft"><b>Software Engineer</b>, June 2023 to August 2026. Remote from India, for a US company with its own healthcare market-research products.</p>
     </div>
 
-  </section>
 
-  <div class="tale">
-    <div class="stage">
-      <ul class="lanes" aria-hidden="true"><li>Project</li><li>Operations</li><li>Finance</li></ul>
-      <div class="wrap">
-        <div class="top">
-          <h3>One system instead of email</h3>
-          <a class="btn" href="./projects/task-system.html">How I designed it<Icon name="out" /></a>
-        </div>
-        <ol class="steps">
-          <li><h4>Work travelled by email.</h4><p>Project, operations and finance passed tasks around, so it was hard to see who owned what.</p></li>
-          <li><h4>Three teams. 50+ kinds of task.</h4><p>I gathered the requirements, weighed an event-driven design against a simpler one built around the database, and chose the simpler one.</p></li>
-          <li><h4>One system. One API.</h4><p>I designed and built the task system that replaced the email.</p></li>
-        </ol>
+    <div class="job">
+      <div class="side rise">
+        <h3>What I built</h3>
+        <div class="threads" aria-hidden="true"></div>
+        <p class="said" aria-hidden="true">Tasks scattered in email</p>
       </div>
+      <dl class="rise">
+        <div>
+          <dt>Task system</dt>
+          <dd>Project, operations and finance passed work around by email, so it was hard to see who owned what. I gathered the requirements, chose a simpler design built around the database, and built one system for 50+ kinds of task. <a href="./projects/task-system.html">How I designed it</a></dd>
+        </div>
+        {built.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
     </div>
-  </div>
 
-  <div class="wrap speed">
-    <div class="rise">
-      <h3>A 60 second search now takes 3</h3>
-      <p class="soft">I optimised Elasticsearch, so searching 6M+ records went from 60 seconds to 3 seconds.</p>
+    <div class="job">
+      <div class="side rise">
+        <h3>What I made faster</h3>
+        <div class="digits" id="speed-dots" data-text="3 s" aria-hidden="true"></div>
+      </div>
+      <dl class="rise">{results.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
-    <div class="digits" id="speed-dots" data-text="3 s" aria-hidden="true"></div>
-  </div>
 
-  <section class="wrap after" aria-label="More results at Atlas Primary">
-    <ul class="results rise">{results.map(([n, what]) => <li><p class="mid">{n}</p><p class="soft">{what}</p></li>)}</ul>
-    <div class="lists">
-      <div class="rise"><h3>Also built</h3><dl>{built.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
-      <div class="rise"><h3>Ran and led</h3><dl>{ran.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+    <div class="job">
+      <div class="side rise"><h3>What I ran and led</h3></div>
+      <dl class="rise">{ran.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     </div>
   </section>
 
@@ -263,46 +259,26 @@ const education = [
   .head b { color: var(--ink); font-weight: 500; }
   @media (min-width: 62rem) { .head { grid-template-columns: 1fr auto; align-items: end; } }
 
-  /* Two full screens where the light behind the words plays by itself. Nothing holds the page still. */
-  .top { display: grid; gap: 1.2rem 3rem; justify-items: start; }
-  .top h3 { font-size: clamp(2.5rem, min(6.4vw, 12vh), 6.6rem); line-height: 0.98; letter-spacing: -0.05em; }
-  .steps { display: grid; gap: 1.2rem 3rem; margin: clamp(1.4rem, 3.6vh, 2.4rem) 0 0; padding: 0; list-style: none; }
-  .steps li { position: relative; padding-top: 1.1rem; border-top: 1px solid var(--line); }
-  .steps li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .steps .on::before { transform: none; }
-  .steps h4 { margin: 0; font-size: 1.2rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; }
-  .steps p { max-width: 27rem; margin-top: 0.35rem; font-size: 1rem; line-height: 1.5; color: var(--soft); }
-  @media (min-width: 62rem) { .top { grid-template-columns: 1fr auto; align-items: end; } .steps { grid-template-columns: repeat(3, 1fr); } }
-  .lanes { display: none; }
-  :global(.live) .stage { position: relative; display: flex; align-items: flex-end; min-height: 100vh; min-height: 100svh; padding-bottom: clamp(2rem, 7vh, 4.5rem); }
-  :global(.live) .lanes { display: block; opacity: 0; }
-  .lanes li { position: absolute; left: max(var(--gutter), calc((100% - 100rem) / 2)); padding: 0.35rem 0.9rem; border-radius: 99px; background: color-mix(in srgb, var(--bg) 78%, transparent); font-weight: 500; transform: translateY(-50%); }
-  .lanes li:nth-child(1) { top: 17svh; color: var(--one); }
-  .lanes li:nth-child(2) { top: 32svh; color: var(--two); }
-  .lanes li:nth-child(3) { top: 47svh; color: var(--three); }
-  /* Words on one side, dots on the other, so nothing moves behind the text. */
-  .speed { display: grid; gap: 1.5rem 4rem; align-items: center; padding-block: clamp(4.5rem, 9vw, 8rem) clamp(1rem, 4vw, 3rem); }
-  .speed h3 { font-size: clamp(2.4rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -0.045em; }
-  .speed p { max-width: 27rem; margin-top: 1.2rem; font-size: clamp(1.05rem, 1.35vw, 1.2rem); }
-  @media (min-width: 62rem) { .speed { grid-template-columns: 1fr 1.25fr; } }
-  @media (max-width: 61.99rem) { :global(.live) .tale .stage { padding-top: 57vh; padding-top: 57svh; } }
-  @media (max-width: 43.7rem) { :global(.live) .tale .stage { padding-top: 47vh; padding-top: 47svh; } .lanes li:nth-child(1) { top: 13svh; } .lanes li:nth-child(2) { top: 24svh; } .lanes li:nth-child(3) { top: 35svh; } }
+  /* Every part of the job reads the same way: what it was on the left, plain rows on the right. */
+  .job { display: grid; gap: 1.6rem 5rem; padding-block: clamp(2.5rem, 4.5vw, 4rem); border-top: 1px solid var(--line); }
+  .job:last-child { padding-bottom: 0; }
+  .job h3 { font-size: clamp(1.75rem, 2.7vw, 2.5rem); line-height: 1.1; letter-spacing: -0.035em; }
+  .job dl > div { display: grid; gap: 0.25rem 2rem; padding-block: 1.35rem; }
+  .job dl > div + div { border-top: 1px solid var(--line); }
+  .job dl > div:first-child { padding-top: 0.35rem; }
+  .job dl > div:last-child { padding-bottom: 0; }
+  .job dt { font-size: 1.3rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.022em; }
+  .job dd { max-width: 36rem; font-size: 1.0625rem; line-height: 1.6; color: color-mix(in srgb, var(--ink) 74%, var(--bg)); }
+  .job dd a { color: var(--ink); white-space: nowrap; }
+  .threads, .said { display: none; }
+  :global(.js:not(.flat)) .threads { display: block; aspect-ratio: 1.75; margin-top: 1.4rem; }
+  :global(.js:not(.flat)) .said { display: block; margin-top: 0.6rem; font-size: 0.95rem; color: var(--soft); }
+  .job .digits { margin-top: 1.4rem; aspect-ratio: 1.9; }
+  @media (min-width: 40rem) { .job dl > div { grid-template-columns: 11.5rem 1fr; } }
+  @media (min-width: 62rem) { .job { grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); } }
+  @media (max-width: 61.99rem) { .threads, .job .digits { max-width: 26rem; } }
 
-  .after { padding-top: clamp(3rem, 7vw, 6rem); }
-  .results { display: grid; gap: 0 3rem; }
-  .results li { padding-block: 1.6rem 2rem; border-top: 1px solid var(--line); }
   .mid { font-size: clamp(2.7rem, 4.7vw, 4.4rem); font-weight: 500; line-height: 1; letter-spacing: -0.05em; word-spacing: 0.04em; white-space: nowrap; }
-  .mid + p { max-width: 19rem; margin-top: 0.9rem; line-height: 1.5; }
-  @media (min-width: 40rem) { .results { grid-template-columns: 1fr 1fr; } }
-  @media (min-width: 62rem) { .results { grid-template-columns: repeat(4, 1fr); } }
-
-  .lists { display: grid; gap: 3rem 4rem; margin-top: clamp(3rem, 5vw, 4.5rem); }
-  .lists dl { margin-top: 1rem; }
-  .lists dl div { padding-block: 1.1rem; border-top: 1px solid var(--line); }
-  .lists dt { font-weight: 500; }
-  .lists dd { margin-top: 0.15rem; color: var(--soft); }
-  @media (min-width: 62rem) { .lists { grid-template-columns: 1fr 1fr; } }
-
   .board { display: grid; gap: 1.5rem 4rem; }
   .digits { display: none; aspect-ratio: 2.2; }
   :global(.js:not(.flat)) .digits { display: block; }
