@@ -1,6 +1,6 @@
 ---
 import Project from '../../layouts/Project.astro';
-import SkillGrid from '../../components/SkillGrid.astro';
+import SkillRows from '../../components/SkillRows.astro';
 const repo = 'https://github.com/chaitanyavankhande/codingskills';
 ---
 <Project
@@ -13,7 +13,7 @@ const repo = 'https://github.com/chaitanyavankhande/codingskills';
     ['Code', `<a href="${repo}">codingskills on GitHub</a>`],
   ]}
 >
-  <SkillGrid slot="art" dark />
+  <SkillRows slot="art" />
   <h2>The problem</h2>
   <p>Give a coding agent a real codebase with no context and it will often break rules nobody wrote down, skip edge cases, and say it's finished without testing anything.</p>
 

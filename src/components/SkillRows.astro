@@ -1,0 +1,17 @@
+---
+// How the 38 skills in the codingskills repo are split. Same counts as SkillGrid.
+const rows: [string, number][] = [['Security', 10], ['Protocols', 7], ['Standards', 6], ['Testing', 5], ['Checklists', 5], ['Production', 3], ['Workflow', 2]];
+if (rows.reduce((a, r) => a + r[1], 0) !== 38) throw new Error('Skill counts must add up to 38');
+---
+<dl>
+  {rows.map(([name, count]) => (
+    <div><dt>{name}</dt><dd><span aria-hidden="true">{Array.from({ length: count }, () => <i />)}</span>{count}</dd></div>
+  ))}
+</dl>
+<style>
+  div { display: grid; grid-template-columns: 6.2rem 1fr; align-items: center; line-height: 1.3; }
+  div + div { margin-top: 0.42rem; }
+  dd { display: flex; align-items: center; gap: 0.7rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+  span { display: flex; gap: 4px; }
+  i { width: clamp(13px, 2vw, 20px); height: clamp(13px, 2vw, 20px); border-radius: 3px; background: var(--two); }
+</style>

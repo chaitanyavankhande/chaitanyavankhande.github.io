@@ -1,37 +1,32 @@
 ---
-import Page from './Page.astro';
+import Quiet from './Quiet.astro';
 interface Props { title: string; summary: string; facts: [string, string][] }
 const { title, summary, facts } = Astro.props;
 ---
-<Page root="../" title={`${title} | Chaitanya Vankhande`} description={summary}>
-  <section class="band head">
-    <div class="wrap">
-      <div><h1>{title}</h1><p>{summary}</p></div>
-      <div class="art"><slot name="art" /></div>
-    </div>
-  </section>
-  <div class="wrap body">
-    <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
-    <article><slot /></article>
-  </div>
-  <p class="wrap back"><a href="../index.html#experience">Back to my experience</a></p>
-</Page>
+<Quiet root="../" title={`${title} | Chaitanya Vankhande`} description={summary}>
+  <Fragment slot="side">
+    <p class="back"><a href="../index.html#experience">Chaitanya Vankhande</a></p>
+    <h1 class="heading">{title}</h1>
+    <dl class="about">{facts.map(([k, v]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}</dl>
+  </Fragment>
+  <p class="summary">{summary}</p>
+  <div class="art"><slot name="art" /></div>
+  <article><slot /></article>
+  <p class="end"><a href="../index.html#experience">Back to all my work</a></p>
+</Quiet>
 <style is:global>
-  .head { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
-  @media (min-width: 56rem) { .head .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4rem; align-items: center; } }
-  @media (max-width: 55.99rem) { .head .art { margin-top: 2.25rem; } }
-  .head h1 { max-width: 20ch; font-size: clamp(1.9rem, 4vw, 3rem); }
-  .head p { max-width: 60ch; margin-top: 1.25rem; font-size: 1.15rem; }
-  .body { padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem; }
-  .body dl div + div { margin-top: 1.1rem; }
-  .body dt { font-weight: 640; }
-  .body dd { color: var(--soft); }
-  .body article h2 { margin-top: 2.75rem; font-size: 1.6rem; }
-  .body article h2:first-child { margin-top: 0; }
-  .body article > p, .body article > ul { max-width: 64ch; margin-top: 0.9rem; }
-  .body article ul { padding-left: 1.2rem; }
-  .body article li + li { margin-top: 0.5rem; }
-  .back { padding-bottom: 2rem; }
-  @media (max-width: 55.99rem) { .body article { margin-top: 2.5rem; } }
-  @media (min-width: 56rem) { .body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 4rem; } }
+  .back { color: var(--soft); }
+  .heading { margin-top: 1.25rem; font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 680; line-height: 1.12; letter-spacing: -0.028em; }
+  .about { margin-top: 1.6rem; font-size: 0.95rem; line-height: 1.5; }
+  .about div + div { margin-top: 0.8rem; }
+  .about dd { color: var(--soft); }
+  .summary { font-size: 1.2rem; line-height: 1.55; }
+  .art { margin-block: 2.5rem 3rem; }
+  article h2 { margin-top: 2.5rem; font-size: 1.15rem; letter-spacing: -0.01em; }
+  article h2:first-child { margin-top: 0; }
+  article > p, article > ul { margin-top: 0.6rem; color: var(--soft); }
+  article strong { color: var(--ink); }
+  article > ul { padding-left: 1.1rem; list-style: disc; }
+  article li + li { margin-top: 0.4rem; }
+  .end { margin-top: 3rem; }
 </style>

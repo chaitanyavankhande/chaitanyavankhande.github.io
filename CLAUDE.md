@@ -8,5 +8,8 @@
 - Lead with the systems I built and how I work. Speed results are supporting proof, and AI comes second until there is a live AI project.
 - The first screen must make sense without any click, and nothing moves until the visitor asks for it.
 - Say "team services" beside "millions of requests a day". Name the divisions beside any contest rank.
-- `index.astro` is the quick page and stays the default. A recruiter should get the whole picture from it in under a minute, so nothing new goes on it unless something else comes off. Pictures and demos belong on `interactive.astro`.
-- A fact that changes must change in every place it appears: both pages, the project pages and `public/Chaitanya_Vankhande_Resume.pdf`.
+- `index.astro` is the default. A recruiter should get the whole picture from it in under a minute, so nothing new goes on it unless something else comes off. Keep it under about 550 words.
+- The look: one background, no colour bands or cards, small type, dates and labels in a narrow column, bright names with grey detail. The task picture is the one memorable thing. Coral is for pictures only, never text.
+- Everything must work in light and dark. Colours come from the variables in `Quiet.astro`.
+- The availability line names 12 February 2027. Update it on the home page and in the resume after that date.
+- A fact that changes must change in every place it appears: the home page, `interactive.astro`, the project pages and `public/Chaitanya_Vankhande_Resume.pdf`.

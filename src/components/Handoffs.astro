@@ -2,21 +2,22 @@
 // Illustration only: email hand-offs between three teams, then one shared system.
 const teams = ['Project', 'Operations', 'Finance'];
 const ys = [44, 140, 236];
-const tangle = [
-  'M118 34C260 20 40 250 118 226', 'M118 44C230 90 230 100 118 130', 'M118 54C300 120 300 200 118 236',
-  'M118 140C250 170 250 210 118 246', 'M118 150C330 130 330 30 118 38', 'M118 230C200 60 270 200 118 48',
-  'M118 134C340 60 210 280 118 240', 'M118 58C190 130 290 40 118 146',
-];
-const mails = [[206, 74], [232, 118], [198, 158], [250, 172], [214, 214], [170, 104], [262, 78]];
+// Each email sits on its own line between two teams: [from, to, x, y].
+const mails = [[0, 1, 222, 62], [1, 0, 178, 104], [0, 2, 290, 96], [1, 2, 236, 150], [2, 0, 296, 176], [2, 1, 184, 192], [1, 2, 238, 232]];
+const line = ([from, to, x, y]: number[], i: number) => {
+  const a = ys[from] + ((i % 3) - 1) * 9, b = ys[to] + ((i % 3) - 1) * 9;
+  const cx = (8 * x - 236) / 6, sum = (8 * y - a - b) / 3, lean = (b - a) * 0.12;
+  return `M118 ${a}C${cx} ${sum / 2 - lean} ${cx} ${sum / 2 + lean} 118 ${b}`;
+};
 ---
 <figure>
   <div class="pair">
     <div>
       <p>Before: email between teams</p>
       <svg viewBox="0 0 320 280" role="img" aria-label="Before: Project, Operations and Finance send emails to each other in a tangle.">
-        <g fill="none" stroke="#7fb0ff" stroke-width="2" opacity="0.75">{tangle.map((d) => <path d={d} />)}</g>
-        {mails.map(([x, y]) => (
-          <g transform={`translate(${x} ${y})`}><rect width="30" height="20" fill="#ff7452" /><path d="M1 2l14 10L29 2" fill="none" stroke="#06173a" stroke-width="2" /></g>
+        <g fill="none" stroke="#7fb0ff" stroke-width="2" opacity="0.75">{mails.map((m, i) => <path d={line(m, i)} />)}</g>
+        {mails.map(([, , x, y]) => (
+          <g transform={`translate(${x - 15} ${y - 10})`}><rect width="30" height="20" fill="#ff7452" /><path d="M1 2l14 10L29 2" fill="none" stroke="#06173a" stroke-width="2" /></g>
         ))}
         {teams.map((t, i) => <g><rect x="0" y={ys[i] - 24} width="118" height="48" fill="#cfe0ff" /><text x="59" y={ys[i] + 6} text-anchor="middle">{t}</text></g>)}
       </svg>
@@ -35,10 +36,10 @@ const mails = [[206, 74], [232, 118], [198, 158], [250, 172], [214, 214], [170, 
 </figure>
 <style>
   .pair { display: grid; gap: 1.25rem; }
-  .pair > div { padding: 1.1rem 1.25rem 1.25rem; background: var(--navy-deep); }
+  .pair > div { padding: 1.1rem 1.25rem 1.25rem; background: var(--navy-deep); color: var(--white); border-radius: 8px; }
   .pair p { margin: 0 0 0.9rem; font-weight: 600; }
   svg { display: block; width: 100%; max-width: 21.5rem; height: auto; margin-inline: auto; }
-  text { font-size: 17px; font-weight: 700; fill: #06173a; }
-  figcaption { margin-top: 0.75rem; font-size: 0.92rem; color: var(--ice); }
+  text { font-size: 18px; font-weight: 700; fill: #06173a; }
+  figcaption { margin-top: 0.75rem; font-size: 0.92rem; color: var(--caption, var(--ice)); }
   @media (min-width: 40rem) { .pair { grid-template-columns: 1fr 1fr; } }
 </style>

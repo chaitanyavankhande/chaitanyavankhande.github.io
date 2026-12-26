@@ -1,0 +1,30 @@
+---
+interface Props { title: string; description: string; /** "./" on top-level pages, "../" inside projects. */ root: string }
+const { title, description, root } = Astro.props;
+const url = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
+const card = new URL('/card.png', Astro.site);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Chaitanya Vankhande',
+  jobTitle: 'Software Engineer',
+  url: Astro.site,
+  sameAs: ['https://github.com/chaitanyavankhande', 'https://www.linkedin.com/in/chaitanyavankhande/'],
+};
+const font = `@font-face{font-family:Archivo;src:url(${root}fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}`;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={url} />
+<link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={card} />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="preload" href={`${root}fonts/archivo.woff2`} as="font" type="font/woff2" crossorigin />
+<style is:inline set:html={font}></style>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />

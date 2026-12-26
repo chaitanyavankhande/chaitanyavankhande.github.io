@@ -8,22 +8,21 @@ const ranks: [string, string, string, string][] = [
 ];
 const proof = (code: string) => `https://www.codechef.com/rankings/${code}?itemsPerPage=100&order=asc&page=1&search=chaitanya_0511&sortBy=rank`;
 ---
+<p class="more"><a href="https://codolio.com/profile/chaitanya_vankhande">1,400+ problems solved</a> and 70 contests entered across LeetCode, CodeChef and other platforms. Completed LeetCode's SQL 50 and Advanced SQL 50.</p>
 <ul>
   {ranks.map(([rank, contest, division, code]) => (
     <li>
-      <a href={proof(code)}><b>{rank}</b><span>Global rank</span></a>
-      <p>CodeChef <span class="nb">Starters {contest}</span><br />{division}</p>
+      <b>{rank}</b>
+      <span>Global rank<br /><a href={proof(code)}>CodeChef <i>Starters {contest}</i></a><br />{division}</span>
     </li>
   ))}
 </ul>
-<p class="more"><a href="https://codolio.com/profile/chaitanya_vankhande">1,400+ problems solved</a> and 70 contests entered across LeetCode, CodeChef and other platforms. Completed LeetCode's SQL 50 and Advanced SQL 50.</p>
 <style>
-  ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem 2rem; margin: 0; padding: 0; list-style: none; }
-  a b { display: block; font-size: clamp(2.9rem, 6vw, 4.4rem); font-weight: 750; font-stretch: 122%; line-height: 1; letter-spacing: -0.04em; }
-  li a { display: inline-block; text-decoration: none; }
-  li a span { font-weight: 650; text-decoration: underline; text-underline-offset: 0.18em; }
-  li p { margin-top: 0.2rem; color: var(--soft); line-height: 1.45; }
-  .nb { white-space: nowrap; }
-  .more { max-width: 68ch; margin-top: 1.75rem; }
-  @media (min-width: 52rem) { ul { grid-template-columns: repeat(4, 1fr); } }
+  .more { max-width: 68ch; }
+  ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); gap: 1.1rem 2rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+  li { display: flex; gap: 0.9rem; }
+  i { font-style: normal; white-space: nowrap; }
+  b { font-size: 1.5rem; font-weight: 680; line-height: 1.15; letter-spacing: -0.02em; color: var(--blue); }
+  span { line-height: 1.45; color: var(--soft); }
+  @media (max-width: 39.99rem) { ul { grid-template-columns: 1fr 1fr; } li { display: block; } b { margin-right: 0.5rem; } }
 </style>
