@@ -1,0 +1,10 @@
+# Rules for editing this site
+
+- This repo is public. Never add a phone number, home address, visa details, employer code, screenshots or client data.
+- Never invent or round up a number. Change a claim only when Chaitanya confirms it.
+- Write in plain first person. No em dashes, no hype words, Australian spelling.
+- Keep it a fast static site: no framework, no tracking, no remote fonts.
+- After any change, run `npm run build` and look at the page at 390px and 1440px wide.
+- Lead with the systems I built and how I work. Speed results are supporting proof, and AI comes second until there is a live AI project.
+- The first screen must make sense without any click, and nothing moves until the visitor asks for it.
+- Say "team services" beside "millions of requests a day". Name the divisions beside any contest rank.

@@ -1,0 +1,43 @@
+---
+interface Props { dark?: boolean }
+const { dark = false } = Astro.props;
+// Every square is a real skill in the repo.
+const groups: [string, string, string[]][] = [
+  ['Workflow', '#ff7452', ['feature-development-workflow', 'systematic-debugging']],
+  ['Standards', '#2f6bff', ['backend-coding-standards', 'frontend-coding-standards', 'code-review-standards', 'api-design-standards', 'database-migration-standards', 'git-commit-pr-standards']],
+  ['Testing', '#7fb0ff', ['testing-overview', 'backend-unit-testing', 'backend-integration-testing', 'frontend-unit-testing', 'frontend-integration-testing']],
+  ['Production', '#ffb39e', ['resilience-standards', 'observability-standards', 'performance-standards']],
+  ['Protocols', '#a9b8d6', ['messaging-standards', 'webhook-standards', 'websocket-standards', 'server-sent-events-standards', 'graphql-api-standards', 'grpc-standards', 'soap-integration-standards']],
+  ['Security', dark ? '#ffffff' : '#0a2250', ['security-review-overview', 'backend-security-review', 'frontend-security-review', 'architecture-security-review', 'security-audit-workflow', 'authentication-session-security-standards', 'cryptography-standards', 'multi-tenancy-security-standards', 'business-logic-security-standards', 'deployment-infrastructure-security-standards']],
+  ['Checklists', '#5d7bb5', ['pr-test-checklist', 'security-review-checklist', 'test-boilerplate-snippets', 'definition-of-done', 'ci-quality-gates']],
+];
+const total = groups.reduce((n, g) => n + g[2].length, 0);
+if (total !== 38) throw new Error(`Expected 38 skills, found ${total}`);
+---
+<figure>
+  <div class="grid" aria-hidden="true">
+    {groups.map(([, colour, names]) => names.map((n) => <i style={`background:${colour}`} data-name={n} />))}
+  </div>
+  <figcaption>
+    <ul>{groups.map(([name, colour, names]) => <li><b style={`background:${colour}`} />{name} {names.length}</li>)}</ul>
+    <p class="hint">Point at a square to see its skill.</p>
+  </figcaption>
+</figure>
+<style>
+  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  i { aspect-ratio: 1; cursor: crosshair; }
+  i:hover { outline: 3px solid var(--coral); outline-offset: 2px; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin-top: 1rem; padding: 0; list-style: none; font-size: 0.95rem; }
+  b { display: inline-block; width: 0.75em; height: 0.75em; margin-right: 0.45em; }
+  .hint { min-height: 1.6em; margin-top: 0.4rem; font-size: 0.95rem; }
+  @media (hover: none) { .hint { display: none; } }
+</style>
+<script>
+  document.querySelectorAll('.grid').forEach((grid) => {
+    const hint = grid.parentElement!.querySelector('.hint')!;
+    grid.addEventListener('pointerover', (e) => {
+      const name = (e.target as HTMLElement).dataset.name;
+      if (name) hint.textContent = name.replaceAll('-', ' ');
+    });
+  });
+</script>

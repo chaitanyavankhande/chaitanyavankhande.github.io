@@ -1,0 +1,56 @@
+---
+import Project from '../../layouts/Project.astro';
+import Streams from '../../components/Streams.astro';
+---
+<Project
+  title="A task system for three teams"
+  summary="Project, operations and finance teams were passing work to each other by email. I designed and built the task system that replaced it."
+  facts={[
+    ['My part', 'Requirements with the product owner, then the design and the build'],
+    ['Where', 'Atlas Primary, as a software engineer'],
+    ['Built with', 'Java, Spring Boot, Jackson, Hibernate, Hypersistence Utils'],
+    ['Code', 'Private, because it belongs to the company'],
+  ]}
+>
+  <Streams slot="art" />
+  <h2>The problem</h2>
+  <p>Work moved between three teams through email and one-off requests, so it was hard to see who owned what. There were also more than 50 kinds of task, and each one carried different details.</p>
+
+  <h2>The choice that mattered</h2>
+  <p>I compared an event-driven design, with services sending each other messages, against a simpler one built around the database. For the scale and the way people used it, the simpler design was enough, so I chose that.</p>
+
+  <h2>How it works</h2>
+  <p>A separate API for every kind of task would have meant 50 near-copies to maintain. Instead, one endpoint accepts them all and works out the type from the request.</p>
+  <figure class="flow" role="img" aria-label="More than 50 kinds of task go into one create-task API, which saves shared fields in table columns and type-specific fields in one JSON column.">
+    <div class="in"><span>Project tasks</span><span>Operations tasks</span><span>Finance tasks</span></div>
+    <div class="api">One create-task API<small>Picks the right Java type for each request</small></div>
+    <div class="out"><span>Table columns<small>Fields every task shares</small></span><span>One JSON column<small>Fields only that type needs</small></span></div>
+  </figure>
+  <ul>
+    <li><strong>One type per task.</strong> Each kind of task is its own Java class behind a shared parent. Jackson, custom annotations and reflection match each request to its class.</li>
+    <li><strong>Shared fields in columns, the rest in JSON.</strong> Fields that every task has are normal database columns. Fields specific to one type sit in a JSON column, which Hypersistence Utils maps back to typed Java objects.</li>
+  </ul>
+
+  <h2>The result</h2>
+  <p>Email hand-offs across the three teams were replaced by one system, with one API serving more than 50 task types.</p>
+</Project>
+<style>
+  .flow { display: grid; gap: 2.25rem; margin-block: 1.75rem; }
+  .flow span, .api { display: block; padding: 0.85rem 1rem; }
+  .flow span { background: #eaf1fc; }
+  .flow small { display: block; font-size: 0.9rem; font-weight: 400; }
+  .flow span small { color: var(--soft); }
+  .in, .out { display: grid; gap: 0.5rem; }
+  .api { position: relative; background: var(--navy); color: var(--white); font-weight: 600; }
+  /* connector lines: into and out of the API */
+  .api::before, .api::after { content: ""; position: absolute; background: var(--navy); }
+  .api::before, .api::after { left: 2rem; width: 2px; height: 2.25rem; }
+  .api::before { bottom: 100%; }
+  .api::after { top: 100%; }
+  @media (min-width: 40rem) {
+    .flow { grid-template-columns: 1fr 1.15fr 1.15fr; align-items: center; }
+    .api::before, .api::after { top: 50%; bottom: auto; width: 2.25rem; height: 2px; }
+    .api::before { left: auto; right: 100%; }
+    .api::after { left: 100%; }
+  }
+</style>

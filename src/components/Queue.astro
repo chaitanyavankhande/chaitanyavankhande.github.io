@@ -1,0 +1,145 @@
+---
+---
+<figure class="queue" id="queue">
+  <div class="stage">
+    <canvas id="q-canvas" role="img" aria-label="Searches waiting in a queue in front of a slow search service. Fixing the search clears the queue."></canvas>
+    <p class="count"><span id="q-waiting">60</span> waiting</p>
+    <p class="speed"><span id="q-speed">60 seconds</span> per search</p>
+  </div>
+  <figcaption>
+    <p id="q-note" aria-live="polite">The 60 and 3 seconds are real. The queue is an illustration, played 20 times faster than real life.</p>
+    <div class="controls">
+      <button type="button" id="q-fix">See the difference</button>
+      <button type="button" id="q-pause" class="quiet" hidden>Pause</button>
+    </div>
+  </figcaption>
+</figure>
+
+<style>
+  .stage { position: relative; }
+  canvas { display: block; width: 100%; height: clamp(180px, 24vw, 265px); background: var(--navy-deep); }
+  .stage p { position: absolute; top: 0.9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .count { left: 1.1rem; }
+  .speed { right: 1.1rem; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2.5rem; margin-top: 1.1rem; }
+  figcaption > p { flex: 1 1 22rem; max-width: 62ch; }
+  .controls { display: flex; gap: 0.6rem; }
+  button { min-height: 48px; padding: 0 1.4rem; font: 700 1.0625rem/1 Archivo, Arial, sans-serif; border: 0; border-radius: 4px; cursor: pointer; background: var(--coral); color: var(--navy-deep); }
+  button:hover { background: #ff8c70; }
+  .quiet { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1.5px var(--ice); font-weight: 600; }
+  .quiet:hover { background: var(--navy-deep); }
+  :global(.queue) :focus-visible { outline-color: var(--white); }
+  button[hidden] { display: none; }
+</style>
+
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  const canvas = $('q-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const SPEED = 20;                          // played 20x faster than real life
+  const SLOW = 60 / SPEED, FAST = 3 / SPEED; // the two real search times
+  const START = 60, CAP = 80, ROWS = 5;
+  type Dot = { x: number; y: number; row: number };
+  let w = 0, h = 0, gate = 0, r = 9, nextRow = 0;
+  let waiting: Dot[] = [], leaving: Dot[] = [];
+  let current: Dot | null = null, progress = 0, sinceArrival = 0, fixed = false, visible = true, last = 0;
+  let paused = true; // nothing moves until the visitor asks for it
+
+  // Each row is its own lane, so dots only ever move straight ahead.
+  const place = (row: number, col: number) => {
+    const step = r * 2.9;
+    return { x: gate - r * 5.2 - col * step, y: h * 0.57 + (row - (ROWS - 1) / 2) * step };
+  };
+  const places = () => {
+    const seen = Array(ROWS).fill(0);
+    return waiting.map((d) => place(d.row, seen[d.row]++));
+  };
+  const add = (x?: number) => {
+    const lengths = Array.from({ length: ROWS }, (_, row) => waiting.filter((d) => d.row === row).length);
+    const col = Math.min(...lengths), row = lengths.indexOf(col), spot = place(row, col);
+    waiting.push({ x: x ?? spot.x, y: spot.y, row });
+  };
+  const takeNext = () => {
+    for (let i = 0; i < ROWS; i++) {
+      const at = waiting.findIndex((d) => d.row === (nextRow + i) % ROWS);
+      if (at >= 0) { nextRow = (waiting[at].row + 1) % ROWS; return waiting.splice(at, 1)[0]; }
+    }
+    return null;
+  };
+
+  function size() {
+    const box = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    w = box.width; h = box.height;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    r = w < 600 ? 5.5 : 11.5;
+    gate = w * 0.68;
+    const spots = places();
+    waiting.forEach((d, i) => Object.assign(d, spots[i]));
+    draw();
+  }
+
+  function step(dt: number) {
+    sinceArrival += dt;
+    if (sinceArrival > (fixed ? 0.36 : 0.45)) { sinceArrival = 0; if (waiting.length < CAP) add(-r); }
+    if (!current && waiting.length) { current = takeNext(); progress = 0; }
+    if (current) {
+      progress += dt / (fixed ? FAST : SLOW);
+      const ease = 1 - Math.exp(-dt * 18);
+      current.x += (gate - current.x) * ease; current.y += (h * 0.57 - current.y) * ease;
+      if (progress >= 1) { current.row = Math.floor(Math.random() * 5) - 2; leaving.push(current); current = null; }
+    }
+    const pull = 1 - Math.exp(-dt * 7);
+    const spots = places();
+    waiting.forEach((d, i) => { d.x += (spots[i].x - d.x) * pull; d.y += (spots[i].y - d.y) * pull; });
+    leaving.forEach((d) => { d.x += dt * w * 0.32; d.y += (h * 0.57 + d.row * r * 3 - d.y) * pull * 0.6; });
+    leaving = leaving.filter((d) => d.x < w + r);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const dot = (d: Dot, c: string) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 7); ctx.fill(); };
+    waiting.forEach((d) => dot(d, '#7fb0ff'));
+    const half = r * 5.4, cy = h * 0.57;
+    ctx.fillStyle = '#16377a';
+    ctx.fillRect(gate - r * 2.4, cy - half, r * 4.8, half * 2);
+    ctx.fillStyle = fixed ? '#ff7452' : '#7fb0ff';
+    const fill = half * 2 * (current ? Math.min(progress, 1) : 0);
+    ctx.fillRect(gate - r * 2.4, cy + half - fill, r * 4.8, fill);
+    if (current) dot(current, '#ffffff');
+    leaving.forEach((d) => dot(d, '#ff7452'));
+    $('q-waiting').textContent = String(waiting.length);
+  }
+
+  function frame(now: number) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (!paused && visible) { step(dt); draw(); }
+    requestAnimationFrame(frame);
+  }
+
+  function setPaused(on: boolean) { paused = on; $('q-pause').textContent = on ? 'Play' : 'Pause'; }
+  $('q-pause').addEventListener('click', () => setPaused(!paused));
+  function reset() {
+    waiting = []; leaving = []; current = null; progress = 0; sinceArrival = 0; nextRow = 0; fixed = false;
+    for (let i = 0; i < START; i++) add();
+    setPaused(true);
+    $('q-pause').hidden = true;
+    $('q-speed').textContent = '60 seconds';
+    $('q-fix').textContent = 'See the difference';
+    draw();
+  }
+  $('q-fix').addEventListener('click', () => {
+    if (fixed) return reset();
+    fixed = true;
+    setPaused(false);
+    $('q-pause').hidden = false;
+    $('q-speed').textContent = '3 seconds';
+    $('q-fix').textContent = 'Start again';
+  });
+
+  size();
+  reset();
+  new ResizeObserver(size).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  requestAnimationFrame((t) => { last = t; frame(t); });
+</script>

@@ -1,0 +1,17 @@
+---
+// Fifty lines, one per kind of task, meeting at a single API and leaving as one.
+const colours = ['#cfe0ff', '#7fb0ff', '#ff7452'];
+const lines = Array.from({ length: 50 }, (_, i) => {
+  const y = 8 + i * 6.2;
+  return { d: `M0 ${y.toFixed(1)} C 190 ${y.toFixed(1)}, 190 160, 330 160`, colour: colours[Math.floor(i / 17)] };
+});
+---
+<svg viewBox="0 0 520 320" role="img" aria-label="Fifty lines from three teams join into one API and leave as a single line.">
+  <g fill="none" stroke-width="2">
+    {lines.map(({ d, colour }) => <path d={d} stroke={colour} />)}
+  </g>
+  <path d="M390 160H520" stroke="#ffffff" stroke-width="10" />
+  <rect x="322" y="122" width="96" height="76" fill="#ffffff" />
+  <text x="370" y="170" text-anchor="middle" font-size="27" font-weight="700" fill="#0a2250">API</text>
+</svg>
+<style>svg { display: block; width: 100%; height: auto; font-stretch: 122%; }</style>

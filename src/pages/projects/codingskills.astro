@@ -1,0 +1,38 @@
+---
+import Project from '../../layouts/Project.astro';
+import SkillGrid from '../../components/SkillGrid.astro';
+const repo = 'https://github.com/chaitanyavankhande/codingskills';
+---
+<Project
+  title="Teaching an AI coding agent to work like a careful team"
+  summary="AI agents often write code that looks right, then call it done without running it. I put a team's engineering habits into 38 skills that Claude Code loads by itself."
+  facts={[
+    ['When', 'August 2026'],
+    ['For', 'Spring Boot backends and React frontends'],
+    ['Built with', 'Claude Code skills, written in Markdown'],
+    ['Code', `<a href="${repo}">codingskills on GitHub</a>`],
+  ]}
+>
+  <SkillGrid slot="art" dark />
+  <h2>The problem</h2>
+  <p>Give a coding agent a real codebase with no context and it will often break rules nobody wrote down, skip edge cases, and say it's finished without testing anything.</p>
+
+  <h2>What I built</h2>
+  <p>A skill is a short instruction file with a description of when it applies. When a task matches that description, Claude Code reads the file on its own, so nobody has to remember to ask for it. Each topic lives in exactly one skill, and the others link to it.</p>
+  <ul>
+    <li><strong>Building:</strong> coding standards, API design, database migrations, messaging</li>
+    <li><strong>Testing:</strong> unit, integration and end-to-end, on both the backend and the frontend</li>
+    <li><strong>Running it:</strong> resilience, observability, performance</li>
+    <li><strong>Security:</strong> reviews based on the OWASP Top 10 and the OWASP API Security Top 10</li>
+  </ul>
+
+  <h2>The rules that keep it honest</h2>
+  <ul>
+    <li><strong>Plan first.</strong> No code is written until a person approves the plan.</li>
+    <li><strong>Show the output.</strong> A task isn't done until the agent shows the real output of the commands it ran.</li>
+    <li><strong>Find the cause.</strong> For bugs, it has to reproduce the problem and find the root cause before changing anything.</li>
+  </ul>
+
+  <h2>What I dropped</h2>
+  <p>The first version supported several coding tools through one shared router. I cut it back to Claude Code only, because Claude Code finds skills by itself and the router was no longer needed.</p>
+</Project>
