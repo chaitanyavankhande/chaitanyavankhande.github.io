@@ -252,7 +252,7 @@
       return { f, t, w, h };
     };
 
-    let w = 0, h = 0, dpr = 1, sharp = small ? 2 : 1.75;
+    let w = 0, h = 0, dpr = 1, sharp = 2;
     const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q);
     const hero = $('.hero')!, story = $('.tale')!, speed = $('.speed')!, ranks = $('.ranks')!, digits = $('.digits')!, contact = $('.contact')!, bar = $('.bar')!;
     const beats = [...document.querySelectorAll<HTMLElement>('.beat')], lanes = $('.lanes')!, count = $('.count')!;
@@ -293,7 +293,7 @@
     function words(y: number) {
       if (!root.classList.contains('live')) return;
       const a = story.getBoundingClientRect(), p = clamp(-a.top / (a.height - h || 1));
-      [[-1, 0, 0.24, 0.32], [0.34, 0.42, 0.58, 0.66], [0.68, 0.77, 2, 3]].forEach(([i, o, x, z], n) => {
+      [[-1, 0, 0.27, 0.32], [0.33, 0.38, 0.61, 0.66], [0.67, 0.73, 2, 3]].forEach(([i, o, x, z], n) => {
         const on = Math.min(ease((p - i) / (o - i)), 1 - ease((p - x) / (z - x))), el = beats[n];
         el.style.opacity = String(on); el.style.transform = `translateY(${(p < o ? 1 - on : on - 1) * 26}px)`; el.style.visibility = on < 0.02 ? 'hidden' : 'visible';
       });
