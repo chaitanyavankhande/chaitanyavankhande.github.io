@@ -288,6 +288,9 @@ const education = [
   .lanes li:nth-child(1) { top: 17svh; color: var(--one); }
   .lanes li:nth-child(2) { top: 32svh; color: var(--two); }
   .lanes li:nth-child(3) { top: 47svh; color: var(--three); }
+  .speed { padding-top: clamp(3rem, 7vw, 6rem); }
+  :global(.live) .speed { padding-top: 0; }
+  @media (max-width: 61.99rem) { :global(.live) .tale .stage { padding-top: 57vh; padding-top: 57svh; } }
   @media (max-width: 43.7rem) { :global(.live) .tale .stage { padding-top: 47vh; padding-top: 47svh; } .lanes li:nth-child(1) { top: 13svh; } .lanes li:nth-child(2) { top: 24svh; } .lanes li:nth-child(3) { top: 35svh; } }
   :global(.live) .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   :global(.live) .tick { display: inline; }
